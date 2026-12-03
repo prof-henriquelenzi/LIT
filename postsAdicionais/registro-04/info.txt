@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #registro
+curtidas: 2240
+quando: 2 d
+
+Uma burocracia que protege você 🏛️ #registro #registros

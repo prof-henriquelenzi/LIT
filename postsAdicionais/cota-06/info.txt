@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #cotas
+curtidas: 2760
+quando: 2 d
+
+Ação 🏢 x cota 🧺: uma é parte da empresa, a outra é parte da cesta. #cotas #fundos

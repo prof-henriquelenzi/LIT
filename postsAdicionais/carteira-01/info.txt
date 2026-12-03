@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #carteiradigital
+curtidas: 3720
+quando: 2 h
+
+A carteira é a chave, não o cofre 🔑 #carteiradigital #carteira

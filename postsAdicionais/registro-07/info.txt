@@ -1,0 +1,8 @@
+nome: Memes do Investidor
+usuario: @memes.investidor
+foto: ../_perfis/memes.png
+tags: #registro
+curtidas: 2980
+quando: 4 h
+
+Guarda essa diferença 🔐 x 📉 #registro

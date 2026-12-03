@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #registro
+curtidas: 1190
+quando: 2 d
+
+Viu algo estranho? Fale com a instituição na hora 📞 #registro

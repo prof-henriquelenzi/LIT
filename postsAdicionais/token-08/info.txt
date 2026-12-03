@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #token
+curtidas: 2560
+quando: 6 h
+
+Resposta: B! A blockchain registra; as regras vêm de quem emite 📜 #token

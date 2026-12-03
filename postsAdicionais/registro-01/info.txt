@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #registro
+curtidas: 1980
+quando: 3 h
+
+Sem registro, como provar que aquela fatia é sua? 🧾 #registro

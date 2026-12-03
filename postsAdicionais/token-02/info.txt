@@ -1,0 +1,8 @@
+nome: Memes do Investidor
+usuario: @memes.investidor
+foto: ../_perfis/memes.png
+tags: #token
+curtidas: 6720
+quando: 3 h
+
+A tecnologia é parecida, o significado muda 🔄 #token #cripto

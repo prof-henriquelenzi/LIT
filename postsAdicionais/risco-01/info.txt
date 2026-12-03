@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #risco
+curtidas: 4480
+quando: 1 h
+
+Risco zero não existe 🙅 #risco #riscos

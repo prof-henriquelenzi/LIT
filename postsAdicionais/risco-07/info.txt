@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #risco
+curtidas: 2040
+quando: 5 h
+
+Ter valor não é o mesmo que conseguir vender agora ⏱️ #risco

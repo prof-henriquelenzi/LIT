@@ -1,0 +1,8 @@
+nome: Duda Finanças
+usuario: @duda.financas
+foto: ../_perfis/duda.png
+tags: #cotas
+curtidas: 3105
+quando: 6 h
+
+Responde aí 👇 Resposta: B! A quantidade de cotas continua a mesma; o que muda é o valor de cada uma. #cotas

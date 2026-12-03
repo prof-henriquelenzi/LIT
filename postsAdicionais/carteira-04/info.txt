@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #carteiradigital
+curtidas: 3010
+quando: 5 h
+
+Compartilhar endereço ✅ Compartilhar chave privada ❌ #carteiradigital

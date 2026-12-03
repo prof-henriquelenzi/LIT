@@ -1,0 +1,8 @@
+nome: Memes do Investidor
+usuario: @memes.investidor
+foto: ../_perfis/memes.png
+tags: #carteiradigital
+curtidas: 4100
+quando: ontem
+
+Guarde suas chaves como guarda seus documentos 🗝️ #carteira

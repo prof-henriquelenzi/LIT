@@ -1,0 +1,21 @@
+MEMES DO FEED
+
+Coloque os memes soltos nesta pasta: 1.png, 2.jpg, 3.mp4 …
+Formatos: .png .jpg .jpeg .webp .gif .svg (imagem) · .mp4 .webm .mov (vídeo)
+Tamanho ideal: 1080×1350 (4:5). Outros formatos aparecem inteiros, com fundo branco.
+
+- Entram na Home a cada 3 posts, numa ordem embaralhada (diferente para cada pessoa),
+  sem critério de recomendação. Cada meme aparece no máximo uma vez no feed.
+- Quem posta: "Memes do Investidor" (@memes.investidor). Para mudar o perfil, o ritmo
+  ("aCada") ou os horários ("quando"), edite data/conteudo.js → "memes".
+- Legenda opcional: um .txt com o mesmo nome do meme (ex.: 3.txt para 3.png), no mesmo
+  formato do info.txt dos posts adicionais (veja postsAdicionais/LEIA-ME.txt).
+  Também dá para trocar o perfil de um meme só, com "nome:", "usuario:" e "foto:".
+
+Depois de colocar ou trocar memes:
+- Publicar:  powershell -ExecutionPolicy Bypass -File publicacao\publicar.ps1
+- Servidor local (python -m http.server 5510): é só recarregar a página.
+- index.html com dois cliques: rode antes publicacao\atualizar-posts.ps1
+
+Dica: PNG de meme costuma pesar 1–2 MB. Salvar em .jpg (qualidade 85) deixa o feed
+bem mais rápido no celular.

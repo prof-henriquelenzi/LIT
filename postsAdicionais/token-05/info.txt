@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #token
+curtidas: 2890
+quando: 8 h
+
+Curiosidade antes do clique 🧐 #token #tokenizacao

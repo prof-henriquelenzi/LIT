@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #cotas
+curtidas: 980
+quando: 4 h
+
+Ninguém lê manual… mas esse vale a pena 📖 #cotas #fundo

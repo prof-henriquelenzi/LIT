@@ -116,6 +116,7 @@
       ]).then((r) => { if (r) MIDIA.stories[String(n)] = r; }));
     });
     jobs.push(carregarPosts());
+    jobs.push(carregarMemes());
     return Promise.all(jobs);
   }
   const temVideoReal = (e) => !!MIDIA.videos[videoDe(e).numero];
@@ -219,6 +220,55 @@
     POSTS = lista.filter((x) => x && x.pasta && !/^[_.]/.test(x.pasta)).map(montarPost).filter(Boolean);
   }
 
+  /* ---------------- MEMES: arquivos soltos em memes/ (índice em memes/indice.js) ---------------- */
+  const PM = C.memes || {};
+  const PASTA_M = PM.pasta || 'memes';
+  let MEMES = [];
+  const caminhoMeme = (rel) => `${PASTA_M}/${String(rel).split('/').map((p) => (p === '..' || p === '.' ? p : encodeURIComponent(p))).join('/')}`;
+  async function memesDaListagem() {
+    try {
+      const arqs = await listarPasta(`${PASTA_M}/`);
+      if (!arqs) return null;
+      const files = arqs.filter((f) => !f.endsWith('/'));
+      return await Promise.all(files.filter((f) => EXT_IMG.test(f) || EXT_VID.test(f)).map(async (arquivo) => {
+        const txt = arquivo.replace(/\.[^.]+$/, '') + '.txt';
+        let info = '';
+        if (files.includes(txt)) { try { info = await (await fetch(caminhoMeme(txt), { cache: 'no-store' })).text(); } catch (e) { /* sem legenda */ } }
+        return { arquivo, info };
+      }));
+    } catch (e) { return null; }
+  }
+  function montarMeme(item) {
+    const pf = PM.perfil || {};
+    const info = lerInfo(item.info);
+    const h = hashTxt(item.arquivo);
+    const quandos = PM.quando && PM.quando.length ? PM.quando : ['1 h'];
+    const usuario = info.usuario || pf.usuario || '';
+    return {
+      id: 'meme-' + item.arquivo,
+      meme: true,
+      nome: info.nome || pf.nome || 'Memes',
+      usuario: usuario ? (usuario.startsWith('@') ? usuario : '@' + usuario) : '',
+      verificado: /^(sim|s|true|1)$/i.test(info.verificado || ''),
+      foto: info.foto ? caminhoMeme(info.foto) : (pf.foto || ''),
+      capa: '',
+      capaSegundo: 0.5,
+      curtidas: parseInt(String(info.curtidas || '').replace(/\D/g, ''), 10) || (900 + (h % 8800)),
+      quando: info.quando || quandos[h % quandos.length],
+      legenda: info.legenda || '',
+      tags: [],
+      midias: [{ tipo: EXT_VID.test(item.arquivo) ? 'video' : 'imagem', src: caminhoMeme(item.arquivo) }]
+    };
+  }
+  async function carregarMemes() {
+    let lista = Array.isArray(window.MEMES_ADICIONAIS) ? window.MEMES_ADICIONAIS : [];
+    if (/^https?:$/.test(location.protocol)) { const dev = await memesDaListagem(); if (dev) lista = dev; }
+    MEMES = lista.filter((x) => x && x.arquivo && !/^[_.]/.test(x.arquivo)).map(montarMeme);
+  }
+  /* ordem embaralhada, fixa para cada participante */
+  const memesDoFeed = () => MEMES.slice().sort((a, b) => hashTxt((S.participante || '') + a.id) - hashTxt((S.participante || '') + b.id));
+  const postPorId = (id) => POSTS.find((x) => x.id === id) || MEMES.find((x) => x.id === id);
+
   /* nível atual (0–100) do usuário numa competência: desafio final > última tentativa da etapa > diagnóstico */
   function nivelCompetencia(cid) {
     const c = C.competencias.find((x) => x.id === cid);
@@ -267,7 +317,7 @@
       : `<div class="pa-item"><img src="${esc(m.src)}" alt="" loading="lazy"></div>`)).join('');
     const varias = p.midias.length > 1;
     return `
-      <article class="post extra" data-post="${esc(p.id)}">
+      <article class="post extra ${p.meme ? 'meme' : ''}" data-post="${esc(p.id)}">
         <div class="post-head">
           ${av}
           <div class="who"><b>${esc(p.nome)}${p.verificado ? ' <span class="verif" aria-label="verificado">✓</span>' : ''}</b><span>${esc([p.usuario, p.quando].filter(Boolean).join(' · '))}</span></div>
@@ -281,9 +331,87 @@
         ${p.legenda ? `<p class="pa-legenda"><b>${esc((p.usuario || p.nome).replace(/^@/, ''))}</b> ${legendaRica(p.legenda)}</p>` : ''}
       </article>`;
   }
+  /* ==========================================================
+     DESTAQUE DO DIRECT — mensagem da Lina sem abrir + "aposPosts" posts vistos no feed:
+     a tela escurece e só um círculo ao redor do ícone de mensagens fica aceso.
+     Tocar no círculo abre o Direct; tocar fora fecha (volta depois de mais posts vistos).
+     ========================================================== */
+  const AD = C.alertaDirect || {};
+  const vistosFeed = new Set();
+  let obsVistos = null;
+  let alertaBase = 0;
+  function vigiarVistos() {
+    if (obsVistos) obsVistos.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    obsVistos = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (!en.isIntersecting) return;
+      vistosFeed.add(en.target.dataset.post);
+      checarAlerta();
+    }), { threshold: 0.5 });
+    app.querySelectorAll('.feed > .post[data-post]').forEach((a) => obsVistos.observe(a));
+  }
+  function checarAlerta() {
+    const n = AD.aposPosts || 5;
+    if (ui.alerta || S.tab !== 'home' || !(S.naoLidas > 0) || ui.video || ui.story || ui.painel) return;
+    if (vistosFeed.size - alertaBase < n) return;
+    mostrarAlerta();
+  }
+  function mostrarAlerta() {
+    const tab = app.querySelector('.tab[data-tab="direct"]');
+    if (!tab) return;
+    const ic = (tab.querySelector('svg') || tab).getBoundingClientRect();
+    const cx = ic.left + ic.width / 2;
+    const cy = ic.top + ic.height / 2;
+    const caixa = (app.querySelector('.shell') || app).getBoundingClientRect();
+    const larg = Math.min(290, caixa.width - 32);
+    const esq = Math.max(caixa.left + 16, Math.min(cx - larg / 2, caixa.right - 16 - larg));
+    const el = document.createElement('div');
+    el.className = 'alerta-direct';
+    el.setAttribute('role', 'alertdialog');
+    el.setAttribute('aria-label', AD.texto || 'Você tem nova notificação');
+    el.innerHTML = `
+      <div class="ad-furo" style="left:${cx}px;top:${cy}px"></div>
+      <div class="ad-anel" style="left:${cx}px;top:${cy}px"></div>
+      <div class="ad-balao" style="left:${esq}px;width:${larg}px;bottom:${window.innerHeight - cy + 64}px">
+        <span class="ad-sino" aria-hidden="true">🔔</span><span>${esc(AD.texto || 'Você tem nova notificação, é melhor conferir o que é')}</span>
+        <i class="ad-seta" style="left:${cx - esq}px"></i>
+      </div>`;
+    el.addEventListener('click', (e) => {
+      const dentro = Math.hypot(e.clientX - cx, e.clientY - cy) <= 56;
+      fecharAlerta();
+      if (dentro) trocarTab('direct');
+    });
+    document.body.appendChild(el);
+    ui.alerta = el;
+    // escurece a tela fechando um círculo até o ícone do Direct
+    const r0 = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)) + 40;
+    const r1 = 46;
+    const dur = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800;
+    const t0 = performance.now();
+    const passo = (t) => {
+      if (ui.alerta !== el) return;
+      const k = dur ? Math.min(1, (t - t0) / dur) : 1;
+      const e = 1 - Math.pow(1 - k, 3);
+      const r = r0 + (r1 - r0) * e;
+      el.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${r}px, rgba(6, 5, 18, ${(0.9 * e).toFixed(3)}) ${r + 1.5}px)`;
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+  function fecharAlerta() {
+    const el = ui.alerta;
+    if (!el) return;
+    ui.alerta = null;
+    alertaBase = vistosFeed.size;          // só volta depois de mais posts vistos
+    el.classList.add('saindo');
+    setTimeout(() => el.remove(), 260);
+  }
+  window.addEventListener('resize', () => { if (ui.alerta) { fecharAlerta(); alertaBase -= (AD.aposPosts || 5); } });
+
   /* vídeos do feed: tocam sem som quando aparecem na tela (como numa rede social) */
   let obsFeed = null;
   function ativarFeed() {
+    vigiarVistos();
     if (obsFeed) obsFeed.disconnect();
     const vids = app.querySelectorAll('.pa-video');
     if ('IntersectionObserver' in window && vids.length) {
@@ -395,7 +523,8 @@
     app.innerHTML = `<div class="shell">${corpo}${viewTabbar()}</div>`;
     if (S.tab === 'direct') rolarFim(false);
     if (S.tab === 'perfil') animarBarras();
-    if (S.tab === 'home') ativarFeed(); else if (obsFeed) { obsFeed.disconnect(); obsFeed = null; }
+    if (S.tab === 'home') ativarFeed(); else { if (obsFeed) { obsFeed.disconnect(); obsFeed = null; } if (obsVistos) { obsVistos.disconnect(); obsVistos = null; } }
+    if (ui.alerta && (S.tab !== 'home' || !(S.naoLidas > 0))) fecharAlerta();
   }
 
   function viewTabbar() {
@@ -728,8 +857,14 @@
     }
     // cada vídeo do Jason seguido de 2 posts recomendados; o resto vem depois
     const extras = postsRecomendados().map(htmlPostExtra);
-    jason.forEach((j) => { posts.push(j); posts.push(...extras.splice(0, 2)); });
-    posts.push(...extras);
+    const conteudo = [];
+    jason.forEach((j) => { conteudo.push(j); conteudo.push(...extras.splice(0, 2)); });
+    conteudo.push(...extras);
+    // memes: um a cada "aCada" posts, sem critério de recomendação
+    const memes = memesDoFeed().map(htmlPostExtra);
+    const aCada = Math.max(1, PM.aCada || 3);
+    conteudo.forEach((h, i) => { posts.push(h); if ((i + 1) % aCada === 0 && memes.length) posts.push(memes.shift()); });
+    if (!conteudo.length) posts.push(...memes);   // sem posts, o feed fica só com os memes
 
     return `
       <section class="view">
@@ -749,7 +884,7 @@
     const v = videoDe(e);
     const real = temVideoReal(e);
     return `
-      <article class="post">
+      <article class="post" data-post="jason-${e}">
         <div class="post-head">
           <span class="av jason">J</span>
           <div class="who"><b>${esc(C.personagens.jason.nome)}</b><span>${esc(C.personagens.jason.handle)} · criador de conteúdo</span></div>
@@ -2178,7 +2313,7 @@
       if (S.curtidas[id]) delete S.curtidas[id]; else S.curtidas[id] = Date.now();
       salvar();
       const art = el.closest('.post');
-      const p = POSTS.find((x) => x.id === id);
+      const p = postPorId(id);
       if (art && p) {
         const sc = app.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0;
         const novo = document.createElement('div'); novo.innerHTML = htmlPostExtra(p).trim();
@@ -2242,7 +2377,8 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (ui.story) fecharStory();
+      if (ui.alerta) fecharAlerta();
+      else if (ui.story) fecharStory();
       else if (ui.video) fecharVideo(false);
       else if (ui.painel) { fecharPaineis(); render(); }
     }

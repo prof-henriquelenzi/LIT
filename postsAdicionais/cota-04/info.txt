@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #cotas
+curtidas: 1520
+quando: 1 d
+
+Sobe e desce faz parte 🎢 Olhar um dia só não conta a história toda. #cotas #fundos

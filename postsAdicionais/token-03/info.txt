@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #token
+curtidas: 3330
+quando: ontem
+
+Embalagem nova, mesmo conteúdo 📦 #token #tokenizacao

@@ -1,0 +1,8 @@
+nome: Duda Finanças
+usuario: @duda.financas
+foto: ../_perfis/duda.png
+tags: #token
+curtidas: 4410
+quando: 5 h
+
+🎟️ = direito de entrar. 🪙 = direito sobre o ativo. #token

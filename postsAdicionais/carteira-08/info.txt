@@ -1,0 +1,8 @@
+nome: Memes do Investidor
+usuario: @memes.investidor
+foto: ../_perfis/memes.png
+tags: #carteiradigital
+curtidas: 7210
+quando: 3 h
+
+Resposta: C, sempre! Isso é golpe 🎣 #carteira #carteiradigital

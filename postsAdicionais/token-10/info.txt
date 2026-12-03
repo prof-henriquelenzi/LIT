@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #token
+curtidas: 6010
+quando: 3 d
+
+Tira print e guarda 📌 #token #tokenizacao

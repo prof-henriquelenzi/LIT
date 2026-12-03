@@ -875,3 +875,31 @@ details.info ul { padding-left: 18px; margin: 8px 0; }
 .hashtag { color: var(--primary); font-weight: 600; }
 .wordmark { display: block; font-size: 24px; font-weight: 900; letter-spacing: -.02em; line-height: 1; background: linear-gradient(135deg, var(--lina-a), var(--lina-b) 45%, var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand-name small { margin-top: 2px; }
+
+/* ===== v12 · memes e destaque do Direct ===== */
+.post.meme .pa-item { background: #fff; }
+.post.meme .pa-item img { object-fit: contain; }
+
+.alerta-direct { position: fixed; inset: 0; z-index: 9999; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.alerta-direct.saindo { opacity: 0; transition: opacity .25s ease; }
+.ad-furo {
+  position: fixed; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .95), 0 0 24px rgba(255, 255, 255, .35);
+  animation: adFuro .35s ease .7s both;
+}
+@keyframes adFuro { from { opacity: 0; transform: scale(1.25); } to { opacity: 1; transform: none; } }
+.ad-anel {
+  position: fixed; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; pointer-events: none;
+  border: 3px solid #fff; opacity: 0; animation: adAnel 1.6s ease-out .8s infinite;
+}
+@keyframes adAnel { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+.ad-balao {
+  position: fixed; display: flex; gap: 10px; align-items: center; padding: 14px 16px; border-radius: 16px;
+  background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.35;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35); animation: adBalao .45s cubic-bezier(.2, .8, .2, 1) .55s both;
+}
+.ad-sino { font-size: 22px; animation: adSino 1.2s ease-in-out 1s infinite; transform-origin: 50% 10%; }
+.ad-seta { position: absolute; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; background: #fff; transform: rotate(45deg); border-radius: 3px; }
+@keyframes adBalao { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes adSino { 0%, 60%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .ad-furo, .ad-anel, .ad-balao, .ad-sino { animation: none; opacity: 1; } }

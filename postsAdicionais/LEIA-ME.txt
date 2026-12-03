@@ -54,3 +54,15 @@ DEPOIS DE CRIAR OU MUDAR UM POST
   powershell -ExecutionPolicy Bypass -File publicacao\atualizar-posts.ps1
 
 Vídeos: o GitHub recusa arquivos acima de 100 MB. Exporte em 720p (5–30 MB).
+
+EDITAR OS 50 POSTS PRONTOS NO GIMP
+
+- Os arquivos em camadas ficam em postsAdicionais_xcf\<pasta-do-post>.xcf
+  (fora do site: não são publicados). Camadas: Fundo, Decoração, Selo, Título,
+  Resposta (nos "Mito ou verdade"), Texto e Rodapé. Os textos continuam editáveis.
+- Depois de editar e salvar (Ctrl+S, em .xcf), gere de novo as imagens do feed:
+    powershell -ExecutionPolicy Bypass -File publicacao\exportar-xcf.ps1
+  (ou, num post só:  ... exportar-xcf.ps1 -Id cota-01)
+- Legenda, perfil e curtidas de cada post ficam no info.txt da pasta.
+- Os textos originais estão em publicacao\posts-conteudo.json. O comando
+  publicacao\gerar-posts-gimp.ps1 recria tudo a partir dele e SOBRESCREVE os .xcf.

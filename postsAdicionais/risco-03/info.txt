@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #risco
+curtidas: 3190
+quando: ontem
+
+Reduzir ≠ eliminar 📉 #diversificacao #risco

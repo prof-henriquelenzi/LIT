@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #token
+curtidas: 5630
+quando: 1 h
+
+Token não é só cripto! 🪙 #token #tokenizacao

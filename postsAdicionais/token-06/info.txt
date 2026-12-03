@@ -1,0 +1,8 @@
+nome: Bia no Câmbio
+usuario: @bia.nocambio
+foto: ../_perfis/bia.png
+tags: #token
+curtidas: 2120
+quando: 1 d
+
+Fracionar é dividir em partes 🍰 Mas parte pequena também tem risco! #token #tokenizado

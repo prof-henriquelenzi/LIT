@@ -1,0 +1,8 @@
+nome: Memes do Investidor
+usuario: @memes.investidor
+foto: ../_perfis/memes.png
+tags: #token
+curtidas: 3940
+quando: 4 h
+
+Liquidez não vem de brinde 🫠 #token #tokenizacao

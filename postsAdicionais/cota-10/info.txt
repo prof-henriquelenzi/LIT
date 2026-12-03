@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #cotas
+curtidas: 5210
+quando: 3 d
+
+Salva esse post pra consultar depois 📌 #cotas #fundo

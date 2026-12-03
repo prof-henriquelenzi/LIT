@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #carteiradigital
+curtidas: 2250
+quando: 1 d
+
+Mais controle = mais responsabilidade ⚖️ #carteira #carteiradigital

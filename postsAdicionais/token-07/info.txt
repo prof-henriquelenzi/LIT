@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #token
+curtidas: 1780
+quando: 2 d
+
+Inteligente, mas só faz o que foi programado pra fazer 🤖 #token #blockchain

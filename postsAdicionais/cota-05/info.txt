@@ -1,0 +1,8 @@
+nome: Memes do Investidor
+usuario: @memes.investidor
+foto: ../_perfis/memes.png
+tags: #cotas
+curtidas: 4890
+quando: 3 h
+
+A diferença: num fundo tem gestor, regras e registro de tudo 📋 #cotas #fundo

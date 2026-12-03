@@ -1,0 +1,8 @@
+nome: Duda Finanças
+usuario: @duda.financas
+foto: ../_perfis/duda.png
+tags: #registro
+curtidas: 2015
+quando: 7 h
+
+Resposta: C! O registro mostra posse e histórico, não o futuro 🔮 #registro

@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #registro
+curtidas: 3870
+quando: ontem
+
+Registro ≠ selo de qualidade ⚠️ #registro

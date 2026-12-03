@@ -57,6 +57,23 @@ window.CONTEUDO = {
     }
   },
 
+  /* MEMES — imagens/vídeos soltos na pasta memes/ (1.png, 2.png…). Entram no feed a cada
+     "aCada" posts, numa ordem embaralhada por pessoa, sem critério de recomendação.
+     Legenda opcional: um .txt com o mesmo nome do meme (ex.: 3.txt), no formato do info.txt. */
+  "memes": {
+    "pasta": "memes",
+    "aCada": 3,
+    "perfil": { "nome": "Memes do Investidor", "usuario": "@memes.investidor", "foto": "postsAdicionais/_perfis/memes.png" },
+    "quando": ["agora", "12 min", "40 min", "1 h", "2 h", "4 h", "ontem", "2 d"]
+  },
+
+  /* DESTAQUE DO DIRECT — se a pessoa ainda não abriu a mensagem da Lina e já viu "aposPosts"
+     posts do feed, a tela escurece e só o ícone de mensagens fica aceso. */
+  "alertaDirect": {
+    "aposPosts": 5,
+    "texto": "Você tem nova notificação, é melhor conferir o que é"
+  },
+
   "personagens": {
     "lina": { "nome": "Lina", "handle": "@lina.aprendendo", "status": "aprendendo junto com você" },
     "jason": { "nome": "Jason", "handle": "@jason.financas" }

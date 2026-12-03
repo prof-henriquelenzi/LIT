@@ -1,0 +1,9 @@
+nome: Prof. Téo Explica
+usuario: @prof.teo.explica
+foto: ../_perfis/teo.png
+verificado: sim
+tags: #cotas
+curtidas: 3402
+quando: ontem
+
+Uma continha simples que explica muita coisa 🧮 #cotas #fundo

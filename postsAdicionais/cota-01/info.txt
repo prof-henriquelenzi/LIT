@@ -1,0 +1,9 @@
+nome: LIT
+usuario: @lit.app
+foto: ../_perfis/lit.png
+verificado: sim
+tags: #cotas
+curtidas: 2310
+quando: 2 h
+
+Pensa numa pizza dividida em muitos pedaços: cada cota é um pedaço 🍕 Quanto mais cotas, maior a sua parte do fundo. #cotas #fundo
