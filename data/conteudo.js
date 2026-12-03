@@ -25,7 +25,7 @@ window.CONTEUDO = {
      da equipe (nome, idade, gênero, perfil, tempos e desempenho). "url" é o endereço do
      App da Web do Google Apps Script (veja publicacao/PASSO-A-PASSO.md). Vazio = não envia nada. */
   "coleta": {
-    "url": "",
+    "url": "https://script.google.com/macros/s/AKfycbzOq4a2OlOtimmHu-TWhNWoJhEbH_4vigav3ku61N5tyTvV15ooB9ooiLrsOcn8-dykdg/exec",
     "aviso": "Ao criar a conta, você concorda em enviar seu nome, idade, gênero, tempo e desempenho na trilha para a equipe do Hacklab Glina, só para avaliar este protótipo."
   },
 
