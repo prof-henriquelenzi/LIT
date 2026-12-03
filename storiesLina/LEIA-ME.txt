@@ -1,0 +1,27 @@
+STORIES DA LINA (formato vertical 9:16)
+
+Cada Story é o reforço de uma pergunta. O nome do arquivo é o número da pergunta:
+
+  1 a 3 → Etapa 1 · Token
+  4 a 6 → Etapa 2 · Cotas e Registros
+  7 a 9 → Etapa 3 · Carteira e Riscos
+
+Exemplos:  1.mp4   4.jpg   9.png
+Formatos aceitos: .mp4 (vídeo) ou .jpg / .png / .jpeg (imagem).
+
+O Story só aparece para quem ficou em 75% ("Quase lá") ou menos naquela pergunta.
+Quem acerta as 3 perguntas da etapa (100%) não vê Story nenhum.
+
+Títulos atuais (roteiro V2):
+  1 Token não é só cripto
+  2 Mesma tecnologia, outro significado
+  3 Achei o token. E agora?
+  4 Cota = sua fatia do fundo
+  5 Mais dinheiro, mais cotas?
+  6 Tá no registro. Já sei tudo?
+  7 O que uma carteira digital faz?
+  8 Tokenizado também tem risco!
+  9 Câmbio e diversificação: qual é a relação?
+Se o arquivo não existir, o app mostra os slides de texto de data/conteudo.js.
+O título do Story continua vindo de data/conteudo.js ("stories").
+Depois de colocar um arquivo novo, é só recarregar a página.

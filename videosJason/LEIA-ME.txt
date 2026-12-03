@@ -1,0 +1,14 @@
+VÍDEOS DO JASON (formato vertical 9:16, como Reels/TikTok)
+
+Coloque os arquivos nesta pasta com estes nomes:
+
+  1.mp4  → vídeo da Etapa 1 · Token
+  2.mp4  → vídeo da Etapa 2 · Cotas e Registros
+  3.mp4  → vídeo da Etapa 3 · Carteira e Riscos
+
+Opcionais:
+  1.jpg (ou 1.png)  → capa do vídeo 1 (aparece na Home e no chat)
+  1.vtt             → legenda do vídeo 1 (ligue "legendas": true no vídeo, em data/conteudo.js)
+
+Se um arquivo não existir, o app mostra o placeholder com as cenas e legendas do roteiro.
+Depois de colocar um arquivo novo, é só recarregar a página.
