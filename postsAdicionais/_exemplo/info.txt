@@ -1,0 +1,10 @@
+nome: Duda Finanças
+usuario: @duda.financas
+foto: perfil.jpg
+verificado: sim
+tags: #token #blockchain
+curtidas: 1240
+quando: 3 h
+
+Sabia que um token pode representar a cota de um fundo? 👀
+Copie esta pasta, tire o _ do nome e troque as imagens. #token

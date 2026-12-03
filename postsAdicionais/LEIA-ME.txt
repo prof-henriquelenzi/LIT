@@ -1,0 +1,56 @@
+POSTS ADICIONAIS DO FEED (deixam a Home com cara de rede social viva)
+
+Cada post é UMA SUBPASTA aqui dentro. O nome da subpasta é só para organizar
+(ex.: 01-dolar-hoje, meme-token, dica-carteira).
+
+Dentro da subpasta:
+
+  info.txt           → quem postou e a legenda (modelo abaixo)
+  perfil.jpg         → foto de perfil de quem postou (opcional; .png/.webp também)
+  1.jpg, 2.jpg …     → a(s) imagem(ns) do post. Mais de uma vira carrossel (arrasta pro lado)
+  video.mp4          → ou um vídeo (vertical ou 4:5). Toca sem som no feed; tocar liga o som
+  capa.jpg           → capa do vídeo (opcional). Sem capa, aparece o quadro do vídeo
+
+Formatos: imagens .jpg .jpeg .png .webp .gif .svg · vídeos .mp4 .webm .mov
+Os arquivos aparecem em ordem de nome (1, 2, 3…).
+
+MODELO DO info.txt (salve em UTF-8; o Bloco de Notas do Windows já salva assim):
+
+  nome: Duda Finanças
+  usuario: @duda.financas
+  foto: perfil.jpg
+  verificado: sim
+  tags: #token #blockchain
+  curtidas: 1240
+  quando: 3 h
+  capa segundo: 2
+
+  Sabia que um token pode representar a cota de um fundo? 👀
+  Salva pra lembrar depois! #token
+
+- As linhas de cima são "chave: valor". Todas são opcionais.
+- Depois de UMA LINHA EM BRANCO vem a legenda (pode ter várias linhas e emojis).
+- "capa segundo": sem capa.jpg, a capa do vídeo é o quadro nesse segundo.
+- Foto de perfil repetida em vários posts? Crie a pasta _perfis aqui dentro e use
+  "foto: ../_perfis/duda.jpg". Pastas que começam com _ não viram post.
+
+RECOMENDAÇÃO (quem vê o quê)
+
+As hashtags do post (em "tags:" e na legenda) dizem o assunto:
+  #token #tokens #tokenizacao #blockchain #cripto          → Tokens
+  #cotas #cota #fundo #fundos #registro #registros         → Cotas e registros
+  #carteira #risco #riscos #cambio #dolar #diversificacao  → Carteira e riscos
+Quanto mais baixa a nota do usuário num assunto (diagnóstico → etapa → desafio final),
+mais para cima no feed ficam os posts daquele assunto, e mais deles aparecem.
+Posts sem essas tags entram no meio, com peso médio.
+A lista de tags e o máximo de posts no feed ficam em data/conteudo.js → "postsAdicionais".
+
+DEPOIS DE CRIAR OU MUDAR UM POST
+
+- Publicar:   powershell -ExecutionPolicy Bypass -File publicacao\publicar.ps1
+  (atualiza o índice dos posts sozinho).
+- Testar no computador com o servidor local (python -m http.server 5510): é só recarregar.
+- Testar abrindo o index.html com dois cliques: rode antes
+  powershell -ExecutionPolicy Bypass -File publicacao\atualizar-posts.ps1
+
+Vídeos: o GitHub recusa arquivos acima de 100 MB. Exporte em 720p (5–30 MB).

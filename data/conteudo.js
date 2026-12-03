@@ -1,5 +1,5 @@
 /*
- * CONTEÚDO DO PROTÓTIPO — Meu Primeiro Investimento Internacional (Hacklab Glina 2026)
+ * CONTEÚDO DO PROTÓTIPO — LIT · Learn Invest Token (Hacklab Glina 2026)
  *
  * Todo o texto da experiência mora aqui. O objeto é JSON puro atribuído a
  * window.CONTEUDO para o app funcionar abrindo o index.html direto (sem servidor).
@@ -16,7 +16,9 @@
  */
 window.CONTEUDO = {
   "app": {
-    "nome": "Meu Primeiro Investimento Internacional",
+    "nome": "LIT - Learn Invest Token",
+    "sigla": "LIT",
+    "slogan": "Learn Invest Token",
     "aviso": "Experiência educativa. Não é corretora, não executa investimentos e não recomenda ativos.",
     "metaMinutos": 15
   },
@@ -37,6 +39,22 @@ window.CONTEUDO = {
   "produtoFicticio": {
     "nome": "Fundo Horizonte Global",
     "observacao": "Produto PROVISÓRIO — a definição do produto fictício ainda é um ponto em aberto no Documento-Mestre."
+  },
+
+  /* POSTS ADICIONAIS DO FEED — pasta postsAdicionais/<uma subpasta por post> (veja postsAdicionais/LEIA-ME.txt).
+     Recomendação: quanto mais baixa a nota do usuário numa competência, mais para cima no feed
+     (e mais posts) com as tags dela. "tags" liga cada hashtag (sem # e sem acento) a uma competência.
+     Posts sem tag de competência valem "pesoGeral" (0 a 100). */
+  "postsAdicionais": {
+    "pasta": "postsAdicionais",
+    "maximoNoFeed": 15,
+    "pesoGeral": 35,
+    "tags": {
+      "token": "tokens", "tokens": "tokens", "tokenizacao": "tokens", "tokenizado": "tokens", "blockchain": "tokens", "cripto": "tokens",
+      "cota": "cotas", "cotas": "cotas", "fundo": "cotas", "fundos": "cotas", "registro": "cotas", "registros": "cotas",
+      "carteira": "carteira", "carteiradigital": "carteira", "risco": "carteira", "riscos": "carteira",
+      "cambio": "carteira", "dolar": "carteira", "diversificacao": "carteira", "diversificar": "carteira"
+    }
   },
 
   "personagens": {
@@ -219,6 +237,9 @@ window.CONTEUDO = {
         "duracaoPrevista": "~1min40",
         "recomendacaoLina": "",
         "legendas": false,
+        "capa": "",
+        "capaSegundo": 1,
+        "capaComTexto": true,
         "cenas": [
           { "titulo": "O que é tokenizar", "visual": "tokenizar",
             "legenda": "Tokenizar é representar digitalmente um ativo, um direito ou uma participação por meio de um token. Exemplo: uma participação no Fundo Horizonte Global (fictício) pode ser representada por tokens." },
@@ -312,6 +333,9 @@ window.CONTEUDO = {
         "duracaoPrevista": "~1min40",
         "recomendacaoLina": "",
         "legendas": false,
+        "capa": "",
+        "capaSegundo": 1,
+        "capaComTexto": true,
         "cenas": [
           { "titulo": "O que é uma cota", "visual": "cota",
             "legenda": "Um fundo junta o dinheiro de várias pessoas. Cada cota é uma fração da participação no patrimônio desse fundo — no exemplo, o Fundo Horizonte Global (fictício)." },
@@ -406,6 +430,9 @@ window.CONTEUDO = {
         "duracaoPrevista": "~1min40",
         "recomendacaoLina": "",
         "legendas": false,
+        "capa": "",
+        "capaSegundo": 1,
+        "capaComTexto": true,
         "cenas": [
           { "titulo": "O que a carteira faz", "visual": "carteira",
             "legenda": "A carteira digital gerencia as suas chaves. Com elas, você consulta e autoriza operações com os ativos — os registros ficam na rede, não guardados dentro do app." },

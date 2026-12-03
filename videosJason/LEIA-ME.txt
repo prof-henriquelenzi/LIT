@@ -7,8 +7,15 @@ Coloque os arquivos nesta pasta com estes nomes:
   3.mp4  → vídeo da Etapa 3 · Carteira e Riscos
 
 Opcionais:
-  1.jpg (ou 1.png)  → capa do vídeo 1 (aparece na Home e no chat)
+  1.jpg             → CAPA (thumb) do vídeo 1, na Home, no chat e antes do play.
+                      Também vale 1.jpeg, 1.png ou 1.webp. Use imagem vertical
+                      (a Home corta em 4:5 e o chat em 9:16; deixe o principal no centro).
   1.vtt             → legenda do vídeo 1 (ligue "legendas": true no vídeo, em data/conteudo.js)
+
+Personalizar a capa em data/conteudo.js (no "video" de cada etapa):
+  "capa": "videosJason/capa-token.jpg"  → usa outro arquivo como capa (vazio = 1.jpg etc.)
+  "capaSegundo": 3                      → sem imagem de capa, usa o quadro do vídeo no segundo 3
+  "capaComTexto": false                 → não escreve o título por cima (para capas que já têm texto)
 
 Se um arquivo não existir, o app mostra o placeholder com as cenas e legendas do roteiro.
 Depois de colocar um arquivo novo, é só recarregar a página.

@@ -1,5 +1,5 @@
 /* ==========================================================
-   Meu 1º Investimento Internacional — lógica da SPA
+   LIT · Learn Invest Token — lógica da SPA
    Trilha completa: cadastro → entrada + notificação → sondagem com a Lina
      → Etapa 1 Token → Etapa 2 Cotas e Registros → Etapa 3 Carteira e Riscos.
    Cada etapa: vídeo do Jason → 3 perguntas → M = média → libera / stories / rever.
@@ -100,8 +100,11 @@
     ETAPAS.forEach((et) => {
       const n = et.video.numero;
       jobs.push(sondarVideo(`${PASTA_V}/${n}.mp4`).then((r) => { if (r) MIDIA.videos[n] = r; }));
-      jobs.push(primeiroQueExiste([() => sondarImagem(`${PASTA_V}/${n}.jpg`), () => sondarImagem(`${PASTA_V}/${n}.png`)])
-        .then((r) => { if (r) MIDIA.capas[n] = r.src; }));
+      // capa: "capa" do vídeo no conteudo.js, ou videosJason/<n>.jpg | .jpeg | .png | .webp
+      const capas = [];
+      if (et.video.capa) capas.push(() => sondarImagem(et.video.capa));
+      ['jpg', 'jpeg', 'png', 'webp'].forEach((x) => capas.push(() => sondarImagem(`${PASTA_V}/${n}.${x}`)));
+      jobs.push(primeiroQueExiste(capas).then((r) => { if (r) MIDIA.capas[n] = r.src; }));
     });
     TODAS.forEach((q) => {
       const n = q.numero;
@@ -112,12 +115,191 @@
         () => sondarImagem(`${PASTA_S}/${n}.jpeg`)
       ]).then((r) => { if (r) MIDIA.stories[String(n)] = r; }));
     });
+    jobs.push(carregarPosts());
     return Promise.all(jobs);
   }
   const temVideoReal = (e) => !!MIDIA.videos[videoDe(e).numero];
   function fmtDur(s) { s = Math.round(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
   function duracaoVideo(e) { const m = MIDIA.videos[videoDe(e).numero]; return m && isFinite(m.dur) ? fmtDur(m.dur) : videoDe(e).duracaoPrevista; }
   function estiloCapa(e) { const c = MIDIA.capas[videoDe(e).numero]; return c ? ` style="background:#000 center / cover no-repeat url('${esc(c)}')"` : ''; }
+  /* sem imagem de capa, mas com vídeo real: a capa é o quadro do vídeo no segundo "capaSegundo" */
+  function quadroCapa(e) {
+    const v = videoDe(e);
+    const m = MIDIA.videos[v.numero];
+    if (MIDIA.capas[v.numero] || !m) return '';
+    const seg = Number(v.capaSegundo) >= 0 ? Number(v.capaSegundo) : 1;
+    return `<video class="thumb-frame" muted playsinline preload="metadata" src="${esc(m.src)}#t=${seg}" aria-hidden="true" tabindex="-1"></video>`;
+  }
+  const capaComTexto = (e) => videoDe(e).capaComTexto !== false;
+
+  /* ==========================================================
+     POSTS ADICIONAIS — postsAdicionais/<subpasta>/ com a mídia (imagens/vídeos) e um info.txt
+     (nome, usuario, foto, tags, curtidas, quando + legenda). No site publicado a lista de
+     subpastas vem de postsAdicionais/indice.js (gerado por publicacao/atualizar-posts.ps1);
+     num servidor local com listagem de pastas (python -m http.server) é lida direto.
+     ========================================================== */
+  const PA = C.postsAdicionais || {};
+  const PASTA_P = PA.pasta || 'postsAdicionais';
+  const EXT_IMG = /\.(jpe?g|png|webp|gif|svg)$/i;
+  const EXT_VID = /\.(mp4|webm|mov|m4v)$/i;
+  let POSTS = [];
+  const semAcento = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const normTag = (t) => semAcento(t).toLowerCase().replace(/^#/, '').replace(/[^a-z0-9_]/g, '');
+  const caminhoPost = (pasta, rel) => `${PASTA_P}/${encodeURIComponent(pasta)}/${String(rel).split('/').map((p) => (p === '..' || p === '.' ? p : encodeURIComponent(p))).join('/')}`;
+
+  function lerInfo(txt) {
+    const o = {};
+    const linhas = String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    let i = 0;
+    for (; i < linhas.length; i++) {
+      const l = linhas[i];
+      if (!l.trim()) { i++; break; }
+      const m = l.match(/^\s*([A-Za-zÀ-ÿ ]{2,20}?)\s*:\s*(.*)$/);
+      if (!m) break;                           // não é "chave: valor" → a legenda começa aqui
+      o[normTag(m[1])] = m[2].trim();
+    }
+    const resto = linhas.slice(i).join('\n').trim();
+    o.legenda = [o.legenda || '', resto].filter(Boolean).join('\n');
+    return o;
+  }
+  function montarPost(item) {
+    const pasta = item.pasta;
+    const info = lerInfo(item.info);
+    const arqs = (item.arquivos || []).slice().sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+    const base = (f) => f.replace(/\.[^.]+$/, '').toLowerCase();
+    const fotoArq = info.foto || arqs.find((f) => base(f) === 'perfil' && EXT_IMG.test(f));
+    const capaArq = arqs.find((f) => base(f) === 'capa' && EXT_IMG.test(f));
+    const midias = arqs
+      .filter((f) => f !== fotoArq && f !== capaArq && (EXT_IMG.test(f) || EXT_VID.test(f)))
+      .map((f) => ({ tipo: EXT_VID.test(f) ? 'video' : 'imagem', src: caminhoPost(pasta, f) }));
+    if (!midias.length && !info.legenda) return null;
+    const tags = new Set();
+    String(info.tags || '').split(/[\s,;]+/).map(normTag).filter(Boolean).forEach((t) => tags.add(t));
+    (info.legenda.match(/#[\wÀ-ÿ]+/g) || []).map(normTag).filter(Boolean).forEach((t) => tags.add(t));
+    const nome = info.nome || info.perfil || pasta;
+    return {
+      id: pasta,
+      nome,
+      usuario: info.usuario ? (info.usuario.startsWith('@') ? info.usuario : '@' + info.usuario) : '',
+      verificado: /^(sim|s|true|1)$/i.test(info.verificado || ''),
+      foto: fotoArq ? caminhoPost(pasta, fotoArq) : '',
+      capa: capaArq ? caminhoPost(pasta, capaArq) : '',
+      capaSegundo: parseFloat(String(info.capasegundo || '').replace(',', '.')) >= 0 ? parseFloat(String(info.capasegundo).replace(',', '.')) : 0.5,
+      curtidas: parseInt(String(info.curtidas || '').replace(/\D/g, ''), 10) || 0,
+      quando: info.quando || '',
+      legenda: info.legenda,
+      tags: Array.from(tags),
+      midias
+    };
+  }
+  /* servidor local com listagem de pastas: lê as subpastas na hora (sem precisar gerar o índice) */
+  async function listarPasta(url) {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok || !/text\/html/.test(r.headers.get('content-type') || '')) return null;
+    const html = await r.text();
+    if (!/Directory listing|Index of/i.test(html)) return null;
+    return Array.from(html.matchAll(/href="([^"?#]+)"/g)).map((m) => decodeURIComponent(m[1])).filter((h) => !/^(\/|\.\.|https?:)/.test(h));
+  }
+  async function postsDaListagem() {
+    try {
+      const raiz = await listarPasta(`${PASTA_P}/`);
+      if (!raiz) return null;
+      const pastas = raiz.filter((h) => h.endsWith('/') && !/^[_.]/.test(h)).map((h) => h.slice(0, -1));
+      return await Promise.all(pastas.map(async (pasta) => {
+        const arquivos = ((await listarPasta(`${PASTA_P}/${encodeURIComponent(pasta)}/`)) || []).filter((f) => !f.endsWith('/'));
+        let info = '';
+        if (arquivos.includes('info.txt')) { try { info = await (await fetch(caminhoPost(pasta, 'info.txt'), { cache: 'no-store' })).text(); } catch (e) { /* sem info */ } }
+        return { pasta, arquivos, info };
+      }));
+    } catch (e) { return null; }
+  }
+  async function carregarPosts() {
+    let lista = Array.isArray(window.POSTS_ADICIONAIS) ? window.POSTS_ADICIONAIS : [];
+    if (/^https?:$/.test(location.protocol)) { const dev = await postsDaListagem(); if (dev) lista = dev; }
+    POSTS = lista.filter((x) => x && x.pasta && !/^[_.]/.test(x.pasta)).map(montarPost).filter(Boolean);
+  }
+
+  /* nível atual (0–100) do usuário numa competência: desafio final > última tentativa da etapa > diagnóstico */
+  function nivelCompetencia(cid) {
+    const c = C.competencias.find((x) => x.id === cid);
+    if (!c) return null;
+    if (S.resultadoFinal) { const r = S.resultadoFinal.competencias.find((x) => x.id === cid); if (r && r.final !== null && r.final !== undefined) return r.final; }
+    const res = S.etapas[c.etapa].resultados;
+    if (res.length) return res[res.length - 1].M;
+    const dq = DIAG.find((x) => x.competencia === cid);
+    const dr = dq && S.diagnostico.respostas[dq.id];
+    const o = dr && opcao(dq, dr);
+    return o ? o.pontos * 50 : null;
+  }
+  function competenciaDaTag(t) {
+    const mapa = PA.tags || {};
+    if (mapa[t]) return mapa[t];
+    const c = C.competencias.find((x) => x.id === t || normTag(x.nome) === t);
+    return c ? c.id : null;
+  }
+  function hashTxt(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
+  function pontuarPost(p) {
+    const comps = Array.from(new Set(p.tags.map(competenciaDaTag).filter(Boolean)));
+    const geral = PA.pesoGeral !== undefined ? PA.pesoGeral : 35;
+    const precisa = comps.length
+      ? Math.max(...comps.map((cid) => { const n = nivelCompetencia(cid); return n === null ? 50 : 100 - n; }))
+      : geral;
+    const sorte = hashTxt((S.participante || '') + '|' + p.id) % 15;   // varia a ordem entre pessoas, estável para cada uma
+    return precisa + sorte;
+  }
+  function postsRecomendados() {
+    const max = PA.maximoNoFeed || 15;
+    return POSTS.map((p) => ({ p, s: pontuarPost(p) })).sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.p);
+  }
+
+  const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' mi' : n >= 1e4 ? Math.round(n / 1000) + ' mil' : n.toLocaleString('pt-BR'));
+  function legendaRica(t) { return esc(t).replace(/(^|\s)(#[\wÀ-ÿ]+)/g, '$1<span class="hashtag">$2</span>').replace(/\n/g, '<br>'); }
+  function htmlPostExtra(p) {
+    const curtido = !!(S.curtidas && S.curtidas[p.id]);
+    const total = p.curtidas + (curtido ? 1 : 0);
+    const inicial = esc((p.nome.trim()[0] || '?').toUpperCase());
+    const cor = hashTxt(p.id) % 360;
+    const av = p.foto
+      ? `<img class="av foto" src="${esc(p.foto)}" alt="" loading="lazy">`
+      : `<span class="av" style="background:linear-gradient(135deg,hsl(${cor} 70% 58%),hsl(${(cor + 40) % 360} 70% 46%))">${inicial}</span>`;
+    const midia = p.midias.map((m) => (m.tipo === 'video'
+      ? `<div class="pa-item"><video class="pa-video" data-acao="pa-som" muted loop playsinline preload="metadata" ${p.capa ? `poster="${esc(p.capa)}"` : ''} src="${esc(m.src)}${p.capa ? '' : '#t=' + p.capaSegundo}"></video><span class="pa-som" aria-hidden="true">${ICON.mudo}</span></div>`
+      : `<div class="pa-item"><img src="${esc(m.src)}" alt="" loading="lazy"></div>`)).join('');
+    const varias = p.midias.length > 1;
+    return `
+      <article class="post extra" data-post="${esc(p.id)}">
+        <div class="post-head">
+          ${av}
+          <div class="who"><b>${esc(p.nome)}${p.verificado ? ' <span class="verif" aria-label="verificado">✓</span>' : ''}</b><span>${esc([p.usuario, p.quando].filter(Boolean).join(' · '))}</span></div>
+        </div>
+        ${p.midias.length ? `<div class="pa-midia ${varias ? 'carrossel' : ''}">${midia}</div>` : ''}
+        <div class="pa-acoes">
+          <button class="pa-like ${curtido ? 'on' : ''}" data-acao="curtir" data-post="${esc(p.id)}" aria-pressed="${curtido}" aria-label="Curtir">${curtido ? '♥' : '♡'}</button>
+          ${total ? `<span class="pa-n">${fmtNum(total)} curtida${total > 1 ? 's' : ''}</span>` : ''}
+          ${varias ? `<span class="pa-dots" aria-hidden="true">${p.midias.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span>` : ''}
+        </div>
+        ${p.legenda ? `<p class="pa-legenda"><b>${esc((p.usuario || p.nome).replace(/^@/, ''))}</b> ${legendaRica(p.legenda)}</p>` : ''}
+      </article>`;
+  }
+  /* vídeos do feed: tocam sem som quando aparecem na tela (como numa rede social) */
+  let obsFeed = null;
+  function ativarFeed() {
+    if (obsFeed) obsFeed.disconnect();
+    const vids = app.querySelectorAll('.pa-video');
+    if ('IntersectionObserver' in window && vids.length) {
+      obsFeed = new IntersectionObserver((ents) => ents.forEach((en) => {
+        const v = en.target;
+        if (en.isIntersecting && en.intersectionRatio > 0.6) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+      }), { threshold: [0, 0.6, 1] });
+      vids.forEach((v) => obsFeed.observe(v));
+    }
+    app.querySelectorAll('.pa-midia.carrossel').forEach((c) => {
+      c.addEventListener('scroll', () => {
+        const i = Math.round(c.scrollLeft / c.clientWidth);
+        c.parentElement.querySelectorAll('.pa-dots i').forEach((d, j) => d.classList.toggle('on', j === i));
+      }, { passive: true });
+    });
+  }
 
   /* ---------------- estado persistente ---------------- */
   function novaEtapaEstado() {
@@ -146,6 +328,7 @@
       naoLidas: 0,
       perfilNovidades: 0,         // bolinha de notificação no ícone do Perfil
       tempos: {},
+      curtidas: {},               // posts adicionais curtidos { idDoPost: quando }
       participante: null,         // id aleatório deste participante (vai na planilha)
       envio: null                 // { ok, em, tentativas } — envio do resultado para a planilha
     };
@@ -212,6 +395,7 @@
     app.innerHTML = `<div class="shell">${corpo}${viewTabbar()}</div>`;
     if (S.tab === 'direct') rolarFim(false);
     if (S.tab === 'perfil') animarBarras();
+    if (S.tab === 'home') ativarFeed(); else if (obsFeed) { obsFeed.disconnect(); obsFeed = null; }
   }
 
   function viewTabbar() {
@@ -538,14 +722,19 @@
           <button class="btn primary small" data-acao="tab" data-tab="direct">Abrir</button>
         </article>`);
     }
+    const jason = [];
     for (let e = ETAPAS.length - 1; e >= 0; e--) {
-      if (S.etapas[e].videoLiberado) posts.push(htmlPostVideo(e));
+      if (S.etapas[e].videoLiberado) jason.push(htmlPostVideo(e));
     }
+    // cada vídeo do Jason seguido de 2 posts recomendados; o resto vem depois
+    const extras = postsRecomendados().map(htmlPostExtra);
+    jason.forEach((j) => { posts.push(j); posts.push(...extras.splice(0, 2)); });
+    posts.push(...extras);
 
     return `
       <section class="view">
         <header class="topbar">
-          <div class="brand"><span class="brand-mark">1º</span><span class="brand-name">Meu 1º Investimento<small>Internacional · Hacklab Glina</small></span></div>
+          <div class="brand"><span class="brand-name"><span class="wordmark">${esc(C.app.sigla || 'LIT')}</span><small>${esc(C.app.slogan || 'Learn Invest Token')} · Hacklab Glina</small></span></div>
         </header>
         <div class="scroll">
           ${banner}
@@ -567,10 +756,11 @@
         </div>
         ${v.recomendacaoLina ? `<div class="reco"><span class="av lina">L</span><span><b>Lina recomendou:</b> “${esc(v.recomendacaoLina)}”</span></div>` : ''}
         <button class="thumb v45" data-acao="abrir-video" data-e="${e}" aria-label="Assistir: ${esc(v.titulo)}"${estiloCapa(e)}>
+          ${quadroCapa(e)}
           ${real ? '' : '<span class="ph-badge">Placeholder do vídeo</span>'}
           <span class="reel-tag">▶ Reels</span>
           <span class="play">${ICON.play}</span>
-          <span class="t-title">${esc(v.titulo)}</span>
+          ${capaComTexto(e) ? `<span class="t-title">${esc(v.titulo)}</span>` : ''}
           <span class="t-dur">${esc(duracaoVideo(e))}</span>
         </button>
         <div class="post-body">
@@ -629,6 +819,7 @@
     return `
       <div class="chatcard reelcard">
         <button class="thumb v916" data-acao="abrir-video" data-e="${e}" aria-label="Assistir: ${esc(v.titulo)}"${estiloCapa(e)}>
+          ${quadroCapa(e)}
           ${real ? '' : '<span class="ph-badge">Placeholder</span>'}
           <span class="reel-tag">▶ Reels</span>
           <span class="play">${ICON.play}</span>
@@ -1980,6 +2171,31 @@
       const comp = document.getElementById('composer');
       if (comp) comp.innerHTML = '';
       if (fn) fn();
+    },
+    'curtir': (el) => {
+      const id = el.dataset.post;
+      S.curtidas = S.curtidas || {};
+      if (S.curtidas[id]) delete S.curtidas[id]; else S.curtidas[id] = Date.now();
+      salvar();
+      const art = el.closest('.post');
+      const p = POSTS.find((x) => x.id === id);
+      if (art && p) {
+        const sc = app.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0;
+        const novo = document.createElement('div'); novo.innerHTML = htmlPostExtra(p).trim();
+        const el2 = novo.firstElementChild;
+        const midiaVelha = art.querySelector('.pa-midia'); const midiaNova = el2.querySelector('.pa-midia');
+        if (midiaVelha && midiaNova) midiaNova.replaceWith(midiaVelha);   // não reinicia o vídeo nem o carrossel
+        art.replaceWith(el2);
+        if (S.curtidas[id]) el2.querySelector('.pa-like').classList.add('pop');
+        if (sc) sc.scrollTop = top;
+      }
+    },
+    'pa-som': (el) => {
+      const ligar = el.muted;
+      app.querySelectorAll('.pa-video').forEach((v) => { v.muted = true; const s = v.parentElement.querySelector('.pa-som'); if (s) s.innerHTML = ICON.mudo; });
+      el.muted = !ligar;
+      if (ligar) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
+      const s = el.parentElement.querySelector('.pa-som'); if (s) s.innerHTML = ligar ? ICON.som : ICON.mudo;
     },
     'abrir-video': (el) => abrirVideo(el.dataset.e !== undefined ? Number(el.dataset.e) : S.e),
     'video-play': tocarPausar,

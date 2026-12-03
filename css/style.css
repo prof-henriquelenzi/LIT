@@ -1,5 +1,5 @@
 /* ==========================================================
-   Meu 1º Investimento Internacional — protótipo mobile-first
+   LIT · Learn Invest Token — protótipo mobile-first
    ========================================================== */
 :root {
   --bg: #ECEAF6;
@@ -848,3 +848,30 @@ details.info ul { padding-left: 18px; margin: 8px 0; }
 
 /* ===== v10 · aviso de coleta de dados no cadastro ===== */
 .consent { margin: 0 20px 18px; padding: 10px 12px; border-radius: 12px; background: var(--surface-3); color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+/* ===== v11 · capas dos vídeos e posts adicionais do feed ===== */
+.thumb-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; background: #000; }
+.av.foto { object-fit: cover; background: var(--surface-3); }
+.verif { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #3B82F6; color: #fff; font-size: 9.5px; vertical-align: 1px; margin-left: 2px; }
+.pa-midia { position: relative; background: #000; }
+.pa-midia.carrossel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pa-midia.carrossel::-webkit-scrollbar { display: none; }
+.pa-item { position: relative; flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4 / 5; }
+.pa-item img, .pa-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pa-item video { cursor: pointer; }
+.pa-som { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; display: grid; place-items: center; pointer-events: none; }
+.pa-som svg { width: 16px; height: 16px; }
+.pa-acoes { display: flex; align-items: center; gap: 8px; padding: 8px 12px 2px; }
+.pa-like { font-size: 26px; line-height: 1; width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
+.pa-like.on { color: #F0468A; }
+.pa-like.pop { animation: likePop .35s var(--ease); }
+@keyframes likePop { 0% { transform: scale(1); } 45% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.pa-n { font-size: 13.5px; font-weight: 700; }
+.pa-dots { margin-left: auto; display: flex; gap: 4px; padding-right: 4px; }
+.pa-dots i { width: 6px; height: 6px; border-radius: 50%; background: #D6D3E3; }
+.pa-dots i.on { background: var(--primary); }
+.pa-legenda { margin: 2px 14px 14px; font-size: 14px; line-height: 1.4; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.pa-legenda b { color: var(--ink); }
+.hashtag { color: var(--primary); font-weight: 600; }
+.wordmark { display: block; font-size: 24px; font-weight: 900; letter-spacing: -.02em; line-height: 1; background: linear-gradient(135deg, var(--lina-a), var(--lina-b) 45%, var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-name small { margin-top: 2px; }
