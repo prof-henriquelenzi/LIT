@@ -268,6 +268,15 @@
   /* ordem embaralhada, fixa para cada participante */
   const memesDoFeed = () => MEMES.slice().sort((a, b) => hashTxt((S.participante || '') + a.id) - hashTxt((S.participante || '') + b.id));
   const postPorId = (id) => POSTS.find((x) => x.id === id) || MEMES.find((x) => x.id === id);
+  /* vídeos do Jason também podem ser curtidos: id "jason-N" em S.curtidas */
+  const likeJason = (e) => ({ id: `jason-${e}`, curtidas: 1800 + (hashTxt(`jason-${e}`) % 6400) });
+  const likePorId = (id) => { const m = /^jason-(\d+)$/.exec(id || ''); return m ? likeJason(Number(m[1])) : postPorId(id); };
+  function htmlAcoesJason(e) {
+    const l = likeJason(e);
+    const curtido = !!(S.curtidas && S.curtidas[l.id]);
+    const total = l.curtidas + (curtido ? 1 : 0);
+    return `<div class="pa-acoes"><button class="pa-like ${curtido ? 'on' : ''}" data-acao="curtir" data-post="${l.id}" aria-pressed="${curtido}" aria-label="Curtir">${curtido ? '♥' : '♡'}</button><span class="pa-n">${fmtNum(total)} curtidas</span></div>`;
+  }
 
   /* nível atual (0–100) do usuário numa competência: desafio final > última tentativa da etapa > diagnóstico */
   function nivelCompetencia(cid) {
@@ -902,6 +911,7 @@
           ${capaComTexto(e) ? `<span class="t-title">${esc(v.titulo)}</span>` : ''}
           <span class="t-dur">${esc(duracaoVideo(e))}</span>
         </button>
+        ${htmlAcoesJason(e)}
         <div class="post-body">
           <h3>${esc(v.titulo)}</h3>
           <p>${esc(v.descricao)}</p>
@@ -1343,6 +1353,7 @@
           ${quadroCapa(e)}<span class="play">${ICON.play}</span>
         </button>
         ${topoReel()}
+        <div class="reel-rail">${htmlLikeReel(likeJason(e))}</div>
         <div class="rp-info">
           <div class="reel-author"><span class="av jason sm">J</span><b>${esc(C.personagens.jason.nome)}</b><span>${esc(C.personagens.jason.handle)}</span></div>
           <p class="reel-title">${esc(v.titulo)}</p>
@@ -1408,6 +1419,7 @@
     return `
       <section class="reel" role="dialog" aria-modal="true" aria-label="Vídeo: ${esc(v.titulo)}">
         <div class="reel-stage" id="reel-stage">${vv.real ? '' : htmlStage()}</div>
+        ${vv.real && legendasDin(v.numero) ? `<div class="cc-din ${vv.cc ? '' : 'off'}" id="cc-din" aria-hidden="true"></div>` : ''}
         <div class="reel-segs" id="reel-segs" aria-hidden="true">${vv.real ? '<span><i id="seg-real"></i></span>' : htmlSegs()}</div>
         <div class="reel-top">
           <button class="icon-btn" data-acao="video-fechar" aria-label="Voltar">${ICON.back}</button>
@@ -1582,17 +1594,18 @@
     const v = videoDe(vv.e);
     const b = (acao, icone, rotulo, extra) => `
       <button class="rail-btn" data-acao="${acao}" aria-label="${rotulo}" ${extra || ''}><span>${icone}</span><small>${rotulo}</small></button>`;
+    const like = htmlLikeReel(likeJason(vv.e));
     if (vv.real) {
       const el = videoEl();
       const tocando = el && !el.paused && !el.ended;
       const mudo = el && el.muted;
-      return b('video-play', tocando ? ICON.pause : ICON.play, tocando ? 'Pausar' : 'Play')
+      return like + b('video-play', tocando ? ICON.pause : ICON.play, tocando ? 'Pausar' : 'Play')
         + b('video-prev', ICON.prev, '−10s')
         + b('video-next', ICON.next, '+10s')
-        + (v.legendas ? b('video-cc', ICON.cc, 'Legenda', `aria-pressed="${vv.cc}"`) : '')
+        + (v.legendas || legendasDin(v.numero) ? b('video-cc', ICON.cc, 'Legenda', `aria-pressed="${vv.cc}"`) : '')
         + b('video-som', mudo ? ICON.mudo : ICON.som, mudo ? 'Sem som' : 'Som');
     }
-    return b('video-play', vv.tocando ? ICON.pause : ICON.play, vv.tocando ? 'Pausar' : 'Play')
+    return like + b('video-play', vv.tocando ? ICON.pause : ICON.play, vv.tocando ? 'Pausar' : 'Play')
       + b('video-prev', ICON.prev, 'Voltar', vv.cena <= 0 ? 'disabled' : '')
       + b('video-next', ICON.next, 'Avançar', vv.cena >= v.cenas.length - 1 ? 'disabled' : '')
       + b('video-cc', ICON.cc, 'Legenda', `aria-pressed="${vv.cc}"`)
@@ -1631,6 +1644,8 @@
       const el = videoEl();
       const veu = document.getElementById('reel-veil');
       if (veu && el) veu.hidden = !el.paused;
+      const cd = document.getElementById('cc-din');
+      if (cd) cd.classList.toggle('off', !ui.video.cc);
       return;
     }
     const p = document.getElementById('reel-stage');
@@ -1693,6 +1708,53 @@
   }
 
   /* vídeo real: videosJason/<n>.mp4 (capa <n>.jpg/.png e legenda <n>.vtt opcionais) */
+  /* Legendas dinâmicas (videosJason/legendas.js): blocos curtos, palavra falada em destaque */
+  const cacheLeg = {};
+  function legendasDin(n) {
+    const L = window.LEGENDAS_JASON && window.LEGENDAS_JASON[n];
+    if (!L || !L.length) return null;
+    if (cacheLeg[n]) return cacheLeg[n];
+    const blocos = [];
+    let cur = null;
+    L.forEach(([t, i, f]) => {
+      if (cur && (cur.p.length >= 4 || i - cur.f > 0.6 || f - cur.i > 2.2)) { blocos.push(cur); cur = null; }
+      if (!cur) cur = { i, f, p: [] };
+      cur.p.push({ t, i, f }); cur.f = f;
+      if (/[.,!?:;]$/.test(t)) { blocos.push(cur); cur = null; }
+    });
+    if (cur) blocos.push(cur);
+    return (cacheLeg[n] = blocos);
+  }
+  function vigiarLegendaDin(el, leg) {
+    let bloco = -2, palavra = -2, raf = 0;
+    const pintar = () => {
+      const box = document.getElementById('cc-din');
+      if (!box) return;
+      const t = el.currentTime;
+      let k = -1;
+      for (let j = 0; j < leg.length; j++) {
+        const b = leg[j];
+        if (b.i - 0.05 > t) break;
+        const ate = j + 1 < leg.length ? Math.min(b.f + 0.6, leg[j + 1].i - 0.05) : b.f + 0.8;
+        if (t < ate) { k = j; break; }
+      }
+      if (k !== bloco) {
+        bloco = k; palavra = -2;
+        box.innerHTML = k < 0 ? '' : `<span class="cc-bloco">${leg[k].p.map((w) => `<span class="cc-w">${esc(w.t)}</span>`).join(' ')}</span>`;
+      }
+      if (k < 0) return;
+      let w = -1;
+      leg[k].p.forEach((x, j) => { if (x.i - 0.03 <= t) w = j; });
+      if (w !== palavra) { palavra = w; box.querySelectorAll('.cc-w').forEach((x, j) => x.classList.toggle('on', j === w)); }
+    };
+    const loop = () => { if (!el.isConnected) return; pintar(); raf = requestAnimationFrame(loop); };
+    const parar = () => { cancelAnimationFrame(raf); pintar(); };
+    el.addEventListener('play', () => { cancelAnimationFrame(raf); loop(); });
+    el.addEventListener('pause', parar);
+    el.addEventListener('ended', parar);
+    el.addEventListener('seeked', pintar);
+  }
+
   function montarVideoReal() {
     const vv = ui.video;
     const v = videoDe(vv.e);
@@ -1706,6 +1768,8 @@
         <span class="paused-veil" id="reel-veil"><span class="play">${ICON.play}</span></span>
       </button>`;
     const el = p.querySelector('video');
+    const leg = legendasDin(n);
+    if (leg) vigiarLegendaDin(el, leg);
     el.addEventListener('timeupdate', () => {
       const seg = document.getElementById('seg-real');
       if (seg && el.duration) seg.style.width = (el.currentTime / el.duration) * 100 + '%';
@@ -2403,8 +2467,14 @@
       if (S.curtidas[id]) delete S.curtidas[id]; else S.curtidas[id] = Date.now();
       salvar();
       if (el.classList.contains('rp-like')) {
-        const p0 = postPorId(id);
+        const p0 = likePorId(id);
         if (p0) { const n = document.createElement('div'); n.innerHTML = htmlLikeReel(p0); const b = n.firstElementChild; if (S.curtidas[id]) b.classList.add('pop'); el.replaceWith(b); }
+        return;
+      }
+      const mj = /^jason-(\d+)$/.exec(id);
+      if (mj) {
+        const bar = el.closest('.pa-acoes');
+        if (bar) { const n = document.createElement('div'); n.innerHTML = htmlAcoesJason(Number(mj[1])); const nb = n.firstElementChild; if (S.curtidas[id]) nb.querySelector('.pa-like').classList.add('pop'); bar.replaceWith(nb); }
         return;
       }
       const art = el.closest('.post');

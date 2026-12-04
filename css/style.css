@@ -1063,3 +1063,28 @@ h1, h2, h3, .wordmark, .post-head .who b, .brand-name { font-family: var(--displ
 .tn-txt b { font-size: 14.5px; color: var(--primary); }
 .tn-txt span { font-size: 12.5px; color: var(--muted); }
 .tn-go { flex: none; font-size: 26px; line-height: 1; color: var(--primary); }
+
+/* ==========================================================
+   v15 — topo do Reels legível com o vídeo tocando (vídeo claro)
+   ========================================================== */
+.reel-top {
+  top: 0; padding: 14px 10px 34px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .28) 60%, transparent 100%);
+}
+.reel-top > * { pointer-events: auto; }
+.reel-top .icon-btn { background: rgba(0, 0, 0, .45); border-radius: 50%; }
+.reel-top b { text-shadow: 0 1px 4px rgba(0, 0, 0, .85); }
+.reel-segs { z-index: 5; }
+.rail-btn.rp-like[aria-pressed="true"] span { background: rgba(0, 0, 0, .45); color: #F0468A; }
+
+/* v15 — legendas dinâmicas dos vídeos do Jason */
+.cc-din { position: absolute; left: 14px; right: 74px; bottom: 205px; z-index: 2; text-align: center; pointer-events: none; }
+.cc-din.off { display: none; }
+.cc-bloco {
+  display: inline-block; max-width: 100%; font-family: var(--display); font-weight: 800; font-size: 27px; line-height: 1.18; color: #fff;
+  text-shadow: 0 2px 0 #000, 0 0 3px #000, 0 0 12px rgba(0, 0, 0, .75); -webkit-text-stroke: 1px rgba(0, 0, 0, .55);
+  animation: ccIn .16s var(--ease);
+}
+.cc-w { display: inline-block; transition: transform .12s var(--ease), color .12s; }
+.cc-w.on { color: var(--primary); transform: scale(1.12); }
+@keyframes ccIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }

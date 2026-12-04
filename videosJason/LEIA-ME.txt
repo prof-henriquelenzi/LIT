@@ -19,3 +19,9 @@ Personalizar a capa em data/conteudo.js (no "video" de cada etapa):
 
 Se um arquivo não existir, o app mostra o placeholder com as cenas e legendas do roteiro.
 Depois de colocar um arquivo novo, é só recarregar a página.
+
+LEGENDAS DINÂMICAS (palavra por palavra, estilo Reels)
+- Ficam em videosJason/legendas.js: cada vídeo tem a lista [palavra, início, fim] em segundos.
+- Foram geradas com Whisper a partir do áudio e corrigidas pelo RoteiroV2.pdf.
+- Para corrigir uma palavra, edite o texto dela no legendas.js (não precisa mexer nos tempos).
+- Se trocar um vídeo por uma nova gravação, as legendas daquele número precisam ser refeitas.
