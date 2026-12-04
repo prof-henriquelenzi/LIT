@@ -442,9 +442,9 @@ window.CONTEUDO = {
       ],
       "video": {
         "numero": 3,
-        "titulo": "Carteira e riscos: o que a tecnologia não resolve",
-        "descricao": "O que a carteira digital faz de verdade, por que o valor pode cair mesmo com tudo funcionando e como câmbio e diversificação entram na conta.",
-        "duracaoPrevista": "~1min40",
+        "titulo": "Carteira e riscos: câmbio, valor do bem e diversificação",
+        "descricao": "Para que serve a carteira, como o câmbio e o valor do próprio bem mexem no seu saldo — e por que diversificar ajuda a compensar as variações.",
+        "duracaoPrevista": "~1min32",
         "recomendacaoLina": "",
         "legendas": false,
         "capa": "",

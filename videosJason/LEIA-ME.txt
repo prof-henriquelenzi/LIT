@@ -22,6 +22,7 @@ Depois de colocar um arquivo novo, é só recarregar a página.
 
 LEGENDAS DINÂMICAS (palavra por palavra, estilo Reels)
 - Ficam em videosJason/legendas.js: cada vídeo tem a lista [palavra, início, fim] em segundos.
-- Foram geradas com Whisper a partir do áudio e corrigidas pelo RoteiroV2.pdf.
+- Foram geradas com Whisper a partir do áudio e corrigidas pelo RoteiroV2.pdf (vídeos 1 e 2).
+  O vídeo 3 não está no RoteiroV2.pdf: o texto dele foi revisado ouvindo a transcrição.
 - Para corrigir uma palavra, edite o texto dela no legendas.js (não precisa mexer nos tempos).
 - Se trocar um vídeo por uma nova gravação, as legendas daquele número precisam ser refeitas.
