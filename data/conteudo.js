@@ -17,7 +17,7 @@
 window.CONTEUDO = {
   "app": {
     "nome": "LIT - Learn Invest Token",
-    "sigla": "LIT",
+    "sigla": "L.I.T.",
     "slogan": "Learn Invest Token",
     "aviso": "Experiência educativa. Não é corretora, não executa investimentos e não recomenda ativos.",
     "metaMinutos": 15

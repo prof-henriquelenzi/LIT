@@ -48,9 +48,9 @@
   const nomePerfil = (p) => (feminino() && p.nomeFeminino) || p.nome;
 
   const ICON = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
-    direct: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5L21 3z"/></svg>',
-    perfil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    home: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 3.2 2.6 15.1a1.3 1.3 0 0 0 1.7 1.9L16 6.6 27.7 17a1.3 1.3 0 0 0 1.7-1.9L16 3.2z"/><path d="M6.5 16.4 16 8l9.5 8.4V28a1 1 0 0 1-1 1h-5.3v-7.6h-6.4V29H7.5a1 1 0 0 1-1-1V16.4z"/><rect x="6.6" y="5" width="2.6" height="6" rx="1.1"/></svg>',
+    direct: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M13.5 4C7.7 4 3 7.9 3 12.7c0 2.7 1.5 5.2 3.9 6.8l-1.3 4.1 4.9-2.6c1 .2 2 .4 3 .4 5.8 0 10.5-3.9 10.5-8.7S19.3 4 13.5 4z"/><path d="M26.3 11.5c.1.4.1.8.1 1.2 0 5.6-5.4 10-11.9 10.2 1.8 2.3 5 3.8 8.5 3.8.8 0 1.6-.1 2.4-.3l4.2 2.3-1.1-3.6c2-1.4 3.2-3.4 3.2-5.6 0-3.2-2.2-6-5.4-7.6z" opacity=".85"/><circle cx="9" cy="12.7" r="1.6" fill="#000"/><circle cx="13.5" cy="12.7" r="1.6" fill="#000"/><circle cx="18" cy="12.7" r="1.6" fill="#000"/></svg>',
+    perfil: '<svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lit-grad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0398B0"/><stop offset="1" stop-color="#7AD75A"/></linearGradient></defs><circle cx="16" cy="16" r="13.5" stroke="url(#lit-grad)" stroke-width="3"/><circle cx="16" cy="12.5" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 25c.8-4 3.8-6.4 7.4-6.4s6.6 2.4 7.4 6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     play: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
     prev: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
@@ -567,8 +567,7 @@
       <section class="onb view">
         <div class="scroll">
           <div class="onb-hero">
-            <div class="duo"><span class="av lina">L</span><span class="av jason">J</span></div>
-            <h1>${esc(C.app.nome)}</h1>
+            <img class="logo-hero" src="img/logo.png" alt="${esc(C.app.slogan || 'Learn Invest Token')}" width="382" height="560">
             <p>Aprenda o básico sobre investimentos internacionais conversando com a Lina e assistindo aos vídeos do Jason.</p>
             <span class="pill">📚 Educativo · não é corretora · ~15 min</span>
           </div>
@@ -2388,8 +2387,11 @@
   /* ---------------- início ---------------- */
   try { ['mpii-glina-2026-v1', 'mpii-glina-2026-v2', 'mpii-glina-2026-v3', 'mpii-glina-2026-v4', 'mpii-glina-2026-v5', 'mpii-glina-2026-v6', 'mpii-glina-2026-v7'].forEach((k) => localStorage.removeItem(k)); } catch (e) { /* limpa versões anteriores */ }
   const midiasProntas = sondarMidias();
+  const t0Abertura = Date.now();
   Promise.race([midiasProntas, espera(1500)]).then(() => {
     render();
+    const splash = document.getElementById('splash');
+    if (splash) setTimeout(() => { splash.classList.add('fora'); setTimeout(() => splash.remove(), 600); }, Math.max(0, 1200 - (Date.now() - t0Abertura)));
     midiasProntas.then(() => { if (!ui.animando && !ui.video && !ui.story) render(); });
     enviarResultados();   // se o envio do fim da trilha ficou pendente, tenta de novo
   });
