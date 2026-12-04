@@ -624,7 +624,7 @@
         <div class="onb-foot">
           <button class="btn primary block" data-acao="cad-proximo" id="btn-cad1" ${ok ? '' : 'disabled'}>Criar conta</button>
           <button class="btn ghost block btn-sem-perfil" data-acao="cad-sem-perfil">Entrar sem Perfil</button>
-          <p class="sem-perfil-nota">Sem cadastro: um perfil de visitante é criado só neste aparelho e nada é enviado para a planilha.</p>
+          <p class="sem-perfil-nota">Sem cadastro: entra como visitante, sem nome, idade ou gênero. Só o tempo e o desempenho na trilha vão para a equipe, sem identificar você.</p>
         </div>
       </section>`;
     }
@@ -647,7 +647,7 @@
   document.addEventListener('submit', (e) => { if (e.target.id === 'form-cad') { e.preventDefault(); acoes['cad-proximo'](); } });
 
   /* "Entrar sem Perfil" (demo para quem avalia, item 9.2-A d do edital): perfil fictício de visitante,
-     sem nome, idade ou gênero informados, e o resultado NÃO vai para a planilha. */
+     sem nome, idade ou gênero informados. O resultado também vai para a planilha, marcado como "Visitante (sem cadastro)". */
   const semPerfil = () => !!(S.user && S.user.semPerfil);
   function entrarSemPerfil() {
     S.user = { nome: 'Visitante', idade: null, genero: null, perfil: null, semPerfil: true };
@@ -818,7 +818,7 @@
           </div>
           <div class="card">
             <h3>Seus dados</h3>
-            <p class="muted" style="margin:4px 0 0">Nome, idade, perfil e respostas ficam salvos <b>apenas neste navegador</b> (LocalStorage), para personalizar a conversa e guardar seu progresso. Nada é enviado para servidor. Esse armazenamento não é um cofre: em aparelhos compartilhados, use “Recomeçar” ao terminar.</p>
+            <p class="muted" style="margin:4px 0 0">Nome, idade, perfil e respostas ficam salvos <b>apenas neste navegador</b> (LocalStorage), para personalizar a conversa e guardar seu progresso. Ao terminar o desafio final, só o resultado da trilha (nome, idade, gênero, tempo e desempenho) vai para a planilha da equipe do Hacklab, para avaliar o protótipo. Esse armazenamento não é um cofre: em aparelhos compartilhados, use “Recomeçar” ao terminar.</p>
             <div style="margin-top:12px"><button class="btn ghost small" data-acao="reset">Recomeçar experiência</button></div>
           </div>
           <p class="disclaimer">${esc(C.app.aviso)}</p>
@@ -2101,10 +2101,12 @@
   }
 
   /* ==========================================================
-     ENVIO PARA A PLANILHA — uma linha por participante, ao terminar o desafio final.
-     POST "simples" (text/plain, no-cors) para o App da Web do Google Apps Script.
-     Se falhar (sem internet), tenta de novo ao reabrir o app ou quando a conexão voltar.
-     A planilha ignora um ID repetido, então reenviar não duplica a linha.
+     ENVIO PARA A PLANILHA — uma linha por conclusão do desafio final (sem limite de linhas).
+     POST "simples" (text/plain) para o App da Web do Google Apps Script. Primeiro tenta lendo a
+     resposta (CORS): só marca como enviado quando a planilha confirma {ok:true}. Se a planilha
+     estiver ocupada (muita gente terminando junto) ou sem internet, tenta de novo sozinho
+     (5 s, 15 s, 45 s, 2 min…), ao reabrir o app e quando a conexão voltar.
+     O ID é único por conclusão; a planilha ignora um ID repetido, então reenviar não duplica.
      ========================================================== */
   function novoId() {
     try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* segue */ }
@@ -2118,11 +2120,13 @@
     const pct = (v) => (v === null || v === undefined ? '' : v);
     const p = S.user.perfil ? perfilInv(S.user.perfil) : null;
     const r = {
-      'ID': S.participante || '',
+      'ID': idEnvio(),
+      'ID do participante': S.participante || '',
+      'Tipo de entrada': semPerfil() ? 'Visitante (sem cadastro)' : 'Com cadastro',
       'Concluído em': new Date(S.desafio.concluidoEm).toLocaleString('pt-BR'),
       'Nome': S.user.nome,
       'Idade': S.user.idade,
-      'Gênero': S.user.genero === 'f' ? 'Feminino' : 'Masculino',
+      'Gênero': S.user.genero === 'f' ? 'Feminino' : (S.user.genero === 'm' ? 'Masculino' : ''),
       'Perfil de investidor': p ? p.nome : '',
       'Tempo total (min:seg)': mmss(tp.totalMs),
       'Tempo total (segundos)': seg(tp.totalMs),
@@ -2141,20 +2145,41 @@
     r['Resposta aberta do desafio'] = rf.desafio.aberta || '';
     return r;
   }
+  /* um ID por conclusão: o mesmo aparelho pode gerar várias linhas (após "Recomeçar") */
+  const idEnvio = () => (S.envio && S.envio.legado && S.participante)
+    ? S.participante   // envio da versão antiga: mesmo ID de antes, a planilha ignora se já chegou
+    : `${S.participante || novoId()}-${Number(S.desafio.concluidoEm || 0).toString(36)}`;
   let enviando = false;
+  let reenvio = null;
+  const ESPERAS = [5000, 15000, 45000, 120000, 300000];
+  function marcarEnviado() { S.envio.ok = true; S.envio.conf = true; S.envio.em = Date.now(); S.envio.erro = null; salvar(); }
+  function tentarDeNovo(motivo) {
+    S.envio.erro = String(motivo || 'falhou').slice(0, 200); salvar();
+    clearTimeout(reenvio);
+    reenvio = setTimeout(enviarResultados, ESPERAS[Math.min(S.envio.tentativas - 1, ESPERAS.length - 1)]);
+  }
   function enviarResultados() {
     const url = C.coleta && C.coleta.url;
-    if (!url || enviando || !S.resultadoFinal || !S.user || semPerfil() || (S.envio && S.envio.ok)) return;
+    if (!url || enviando || !S.resultadoFinal || !S.user || (S.envio && S.envio.ok)) return;
     enviando = true;
+    clearTimeout(reenvio);
     S.envio = Object.assign({ ok: false, tentativas: 0 }, S.envio);
     S.envio.tentativas++;
     salvar();
     const corpo = JSON.stringify(registroPlanilha());
-    fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: corpo, keepalive: true })
-      .then(() => { S.envio.ok = true; S.envio.em = Date.now(); salvar(); })
+    const opcoes = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: corpo };
+    fetch(url, opcoes)
+      .then((r) => r.json())
+      .then((j) => { if (j && j.ok) marcarEnviado(); else tentarDeNovo(j && j.erro); })
       .catch(() => {
-        // último recurso: sendBeacon (também é um POST simples)
-        try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([corpo], { type: 'text/plain;charset=utf-8' }))) { S.envio.ok = true; S.envio.em = Date.now(); salvar(); } } catch (e) { /* tenta depois */ }
+        // sem resposta legível (CORS bloqueado ou rede): manda "às cegas" (no-cors) e confere de novo depois.
+        // Se já tinha chegado, a planilha ignora o ID repetido.
+        return fetch(url, Object.assign({ mode: 'no-cors', keepalive: true }, opcoes))
+          .then(() => { if (S.envio.tentativas >= 3) marcarEnviado(); else tentarDeNovo('sem confirmação'); })
+          .catch(() => {
+            try { if (navigator.sendBeacon) navigator.sendBeacon(url, new Blob([corpo], { type: 'text/plain;charset=utf-8' })); } catch (e) { /* segue */ }
+            tentarDeNovo('sem internet');
+          });
       })
       .finally(() => { enviando = false; });
   }
@@ -2575,6 +2600,8 @@
     const splash = document.getElementById('splash');
     if (splash) setTimeout(() => { splash.classList.add('fora'); setTimeout(() => splash.remove(), 600); }, Math.max(0, 1200 - (Date.now() - t0Abertura)));
     midiasProntas.then(() => { if (!ui.animando && !ui.video && !ui.story) render(); });
+    // versão antiga marcava "enviado" sem confirmação da planilha: confere de novo (sem duplicar)
+    if (S.envio && S.envio.ok && !S.envio.conf) { S.envio = { ok: false, tentativas: 0, legado: true }; salvar(); }
     enviarResultados();   // se o envio do fim da trilha ficou pendente, tenta de novo
   });
 })();
