@@ -1292,14 +1292,8 @@
     }
     salvar();
     setTimeout(perfilAtualizado, 400);
-    falar(msgs).then(() => {
-      if (!stories.length) return;
-      const total = S.mensagens.length;
-      // abre os stories em sequência, só se a pessoa ainda estiver no chat e não tiver seguido em frente
-      setTimeout(() => {
-        if (S.tab === 'direct' && !camadaOcupada() && !ui.animando && S.mensagens.length === total) abrirStory(stories[0], stories.slice(1));
-      }, 450);
-    });
+    // os stories recomendados NÃO abrem sozinhos: ficam nos cards do chat e nos Stories da Home
+    falar(msgs);
   }
 
   /* começa a etapa seguinte: divisor com o nome da etapa → fala da Lina → vídeo do Jason */
