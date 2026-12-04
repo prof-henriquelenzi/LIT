@@ -1419,7 +1419,6 @@
     return `
       <section class="reel" role="dialog" aria-modal="true" aria-label="Vídeo: ${esc(v.titulo)}">
         <div class="reel-stage" id="reel-stage">${vv.real ? '' : htmlStage()}</div>
-        ${vv.real && legendasDin(v.numero) ? `<div class="cc-din ${vv.cc ? '' : 'off'}" id="cc-din" aria-hidden="true"></div>` : ''}
         <div class="reel-segs" id="reel-segs" aria-hidden="true">${vv.real ? '<span><i id="seg-real"></i></span>' : htmlSegs()}</div>
         <div class="reel-top">
           <button class="icon-btn" data-acao="video-fechar" aria-label="Voltar">${ICON.back}</button>
@@ -1428,7 +1427,7 @@
         </div>
         <div class="reel-rail" id="reel-rail">${htmlControles()}</div>
         <div class="reel-bottom">
-          ${vv.real ? '' : `<div class="reel-cc ${vv.cc ? '' : 'off'}" id="reel-cc">${htmlLegenda()}</div>`}
+          ${vv.real ? (legendasDin(v.numero) ? `<div class="cc-din ${vv.cc ? '' : 'off'}" id="cc-din" aria-hidden="true"></div>` : '') : `<div class="reel-cc ${vv.cc ? '' : 'off'}" id="reel-cc">${htmlLegenda()}</div>`}
           <div class="reel-author">
             <span class="av jason sm">J</span>
             <b>${esc(C.personagens.jason.nome)}</b><span>${esc(C.personagens.jason.handle)}</span>
@@ -1708,7 +1707,8 @@
   }
 
   /* vídeo real: videosJason/<n>.mp4 (capa <n>.jpg/.png e legenda <n>.vtt opcionais) */
-  /* Legendas dinâmicas (videosJason/legendas.js): blocos curtos, palavra falada em destaque */
+  /* Legendas dinâmicas (videosJason/legendas.js), no estilo do YouTube: até 2 linhas,
+     as palavras surgem conforme o Jason fala */
   const cacheLeg = {};
   function legendasDin(n) {
     const L = window.LEGENDAS_JASON && window.LEGENDAS_JASON[n];
@@ -1717,10 +1717,10 @@
     const blocos = [];
     let cur = null;
     L.forEach(([t, i, f]) => {
-      if (cur && (cur.p.length >= 4 || i - cur.f > 0.6 || f - cur.i > 2.2)) { blocos.push(cur); cur = null; }
-      if (!cur) cur = { i, f, p: [] };
-      cur.p.push({ t, i, f }); cur.f = f;
-      if (/[.,!?:;]$/.test(t)) { blocos.push(cur); cur = null; }
+      if (cur && (cur.n + t.length + 1 > 62 || i - cur.f > 1)) { blocos.push(cur); cur = null; }
+      if (!cur) cur = { i, f, p: [], n: 0 };
+      cur.p.push({ t, i, f }); cur.f = f; cur.n += t.length + 1;
+      if (/[.!?]$/.test(t) && cur.n > 24) { blocos.push(cur); cur = null; }
     });
     if (cur) blocos.push(cur);
     return (cacheLeg[n] = blocos);
@@ -1735,17 +1735,14 @@
       for (let j = 0; j < leg.length; j++) {
         const b = leg[j];
         if (b.i - 0.05 > t) break;
-        const ate = j + 1 < leg.length ? Math.min(b.f + 0.6, leg[j + 1].i - 0.05) : b.f + 0.8;
+        const ate = j + 1 < leg.length ? Math.min(b.f + 1.5, leg[j + 1].i - 0.05) : b.f + 1.5;
         if (t < ate) { k = j; break; }
       }
-      if (k !== bloco) {
-        bloco = k; palavra = -2;
-        box.innerHTML = k < 0 ? '' : `<span class="cc-bloco">${leg[k].p.map((w) => `<span class="cc-w">${esc(w.t)}</span>`).join(' ')}</span>`;
-      }
-      if (k < 0) return;
       let w = -1;
-      leg[k].p.forEach((x, j) => { if (x.i - 0.03 <= t) w = j; });
-      if (w !== palavra) { palavra = w; box.querySelectorAll('.cc-w').forEach((x, j) => x.classList.toggle('on', j === w)); }
+      if (k >= 0) leg[k].p.forEach((x, j) => { if (x.i - 0.03 <= t) w = j; });
+      if (k === bloco && w === palavra) return;
+      bloco = k; palavra = w;
+      box.innerHTML = k < 0 || w < 0 ? '' : `<span class="cc-bloco">${leg[k].p.slice(0, w + 1).map((x) => esc(x.t)).join(' ')}</span>`;
     };
     const loop = () => { if (!el.isConnected) return; pintar(); raf = requestAnimationFrame(loop); };
     const parar = () => { cancelAnimationFrame(raf); pintar(); };

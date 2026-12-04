@@ -1077,14 +1077,26 @@ h1, h2, h3, .wordmark, .post-head .who b, .brand-name { font-family: var(--displ
 .reel-segs { z-index: 5; }
 .rail-btn.rp-like[aria-pressed="true"] span { background: rgba(0, 0, 0, .45); color: #F0468A; }
 
-/* v15 — legendas dinâmicas dos vídeos do Jason */
-.cc-din { position: absolute; left: 14px; right: 74px; bottom: 205px; z-index: 2; text-align: center; pointer-events: none; }
+/* v15 — legendas dinâmicas dos vídeos do Jason (estilo YouTube, acima do nome do perfil) */
+.cc-din { min-height: 52px; margin-bottom: 10px; display: flex; align-items: flex-end; pointer-events: none; }
 .cc-din.off { display: none; }
 .cc-bloco {
-  display: inline-block; max-width: 100%; font-family: var(--display); font-weight: 800; font-size: 27px; line-height: 1.18; color: #fff;
-  text-shadow: 0 2px 0 #000, 0 0 3px #000, 0 0 12px rgba(0, 0, 0, .75); -webkit-text-stroke: 1px rgba(0, 0, 0, .55);
-  animation: ccIn .16s var(--ease);
+  display: inline; font-family: Roboto, Arial, 'Plus Jakarta Sans', sans-serif; font-weight: 500; font-size: 16px; line-height: 1.62;
+  color: #fff; background: rgba(8, 8, 8, .78); padding: 2px 7px; border-radius: 2px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-.cc-w { display: inline-block; transition: transform .12s var(--ease), color .12s; }
-.cc-w.on { color: var(--primary); transform: scale(1.12); }
-@keyframes ccIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* v15 — barra lateral sempre dentro da tela: ocupa o espaço entre o topo e a legenda
+   e encosta embaixo; se a tela for baixa, os botões encolhem em vez de passar por baixo do topo */
+.reel .reel-rail, .reel-pg .reel-rail { top: 72px; bottom: 150px; justify-content: flex-end; gap: 12px; }
+.reel-rail > :first-child { margin-top: auto; }
+@media (max-height: 720px) {
+  .reel .reel-rail { gap: 6px; bottom: 140px; }
+  .reel .rail-btn span { width: 40px; height: 40px; }
+  .reel .rail-btn svg { width: 20px; height: 20px; }
+  .reel .rail-btn small { font-size: 10px; }
+  .reel .rp-like span { font-size: 22px; }
+}
+@media (max-height: 600px) {
+  .reel .rail-btn small { display: none; }
+}
