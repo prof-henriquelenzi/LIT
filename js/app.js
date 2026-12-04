@@ -302,6 +302,24 @@
     return POSTS.map((p) => ({ p, s: pontuarPost(p) })).sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.p);
   }
 
+  /* ordem do feed (Home e Reels): cada vídeo do Jason seguido de 2 posts recomendados, o resto depois;
+     memes entram um a cada "aCada" itens, sem critério de recomendação.
+     Itens: { e } = vídeo do Jason da etapa e · { p } = post adicional ou meme */
+  function itensDoFeed() {
+    const jason = [];
+    for (let e = ETAPAS.length - 1; e >= 0; e--) if (S.etapas[e].videoLiberado) jason.push({ e });
+    const extras = postsRecomendados().map((p) => ({ p }));
+    const conteudo = [];
+    jason.forEach((j) => { conteudo.push(j); conteudo.push(...extras.splice(0, 2)); });
+    conteudo.push(...extras);
+    const memes = memesDoFeed().map((p) => ({ p }));
+    const aCada = Math.max(1, PM.aCada || 3);
+    const lista = [];
+    conteudo.forEach((it, i) => { lista.push(it); if ((i + 1) % aCada === 0 && memes.length) lista.push(memes.shift()); });
+    if (!conteudo.length) lista.push(...memes);
+    return lista;
+  }
+
   const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' mi' : n >= 1e4 ? Math.round(n / 1000) + ' mil' : n.toLocaleString('pt-BR'));
   function legendaRica(t) { return esc(t).replace(/(^|\s)(#[\wÀ-ÿ]+)/g, '$1<span class="hashtag">$2</span>').replace(/\n/g, '<br>'); }
   function htmlPostExtra(p) {
@@ -850,20 +868,7 @@
           <button class="btn primary small" data-acao="tab" data-tab="direct">Abrir</button>
         </article>`);
     }
-    const jason = [];
-    for (let e = ETAPAS.length - 1; e >= 0; e--) {
-      if (S.etapas[e].videoLiberado) jason.push(htmlPostVideo(e));
-    }
-    // cada vídeo do Jason seguido de 2 posts recomendados; o resto vem depois
-    const extras = postsRecomendados().map(htmlPostExtra);
-    const conteudo = [];
-    jason.forEach((j) => { conteudo.push(j); conteudo.push(...extras.splice(0, 2)); });
-    conteudo.push(...extras);
-    // memes: um a cada "aCada" posts, sem critério de recomendação
-    const memes = memesDoFeed().map(htmlPostExtra);
-    const aCada = Math.max(1, PM.aCada || 3);
-    conteudo.forEach((h, i) => { posts.push(h); if ((i + 1) % aCada === 0 && memes.length) posts.push(memes.shift()); });
-    if (!conteudo.length) posts.push(...memes);   // sem posts, o feed fica só com os memes
+    itensDoFeed().forEach((it) => posts.push(it.e !== undefined ? htmlPostVideo(it.e) : htmlPostExtra(it.p)));
 
     return `
       <section class="view">
@@ -1315,8 +1320,84 @@
     pararVideo();
     const idx = Number.isInteger(e) ? e : S.e;
     ui.video = { e: idx, cena: -1, tocando: false, decorrido: 0, cc: true, timer: null, real: temVideoReal(idx), chegouFim: false };
-    camada.innerHTML = viewVideo();
+    camada.innerHTML = `<div class="reel-feed" id="reel-feed"><div class="reel-pg" id="reel-principal" data-pg="0">${viewVideo()}</div>${htmlPaginasReel(idx)}</div>`;
     if (ui.video.real) montarVideoReal();
+    vigiarReelFeed();
+  }
+  const pintarReel = () => { const p = document.getElementById('reel-principal'); if (p) p.innerHTML = viewVideo(); else camada.innerHTML = viewVideo(); };
+
+  /* páginas seguintes do Reels: os itens do feed depois do vídeo aberto, e depois os de antes */
+  function htmlPaginasReel(idx) {
+    const itens = itensDoFeed();
+    const pos = itens.findIndex((it) => it.e === idx);
+    const ordem = pos >= 0 ? itens.slice(pos + 1).concat(itens.slice(0, pos)) : itens;
+    return ordem.map((it, i) => (it.e !== undefined ? htmlPaginaJason(it.e, i + 1) : htmlPaginaPost(it.p, i + 1))).join('')
+      + (ordem.length ? '<div class="reel-pg rp-fim"><p>Você viu tudo por aqui ✨</p><button class="btn primary" data-acao="video-fechar">Voltar pra Home</button></div>' : '');
+  }
+  const topoReel = () => `<div class="reel-top"><button class="icon-btn" data-acao="video-fechar" aria-label="Voltar">${ICON.back}</button><b>Reels</b></div>`;
+  function htmlPaginaJason(e, n) {
+    const v = videoDe(e);
+    return `
+      <section class="reel-pg rp-jason" data-pg="${n}" aria-label="Vídeo do Jason: ${esc(v.titulo)}">
+        <button class="rp-capa" data-acao="abrir-video" data-e="${e}" aria-label="Assistir: ${esc(v.titulo)}"${estiloCapa(e)}>
+          ${quadroCapa(e)}<span class="play">${ICON.play}</span>
+        </button>
+        ${topoReel()}
+        <div class="rp-info">
+          <div class="reel-author"><span class="av jason sm">J</span><b>${esc(C.personagens.jason.nome)}</b><span>${esc(C.personagens.jason.handle)}</span></div>
+          <p class="reel-title">${esc(v.titulo)}</p>
+          <p class="reel-meta">🎬 Etapa ${e + 1} · ${esc(ETAPAS[e].nome)} · ⏱ ${esc(duracaoVideo(e))}</p>
+        </div>
+      </section>`;
+  }
+  function htmlLikeReel(p) {
+    const curtido = !!(S.curtidas && S.curtidas[p.id]);
+    const total = p.curtidas + (curtido ? 1 : 0);
+    return `<button class="rail-btn rp-like ${curtido ? 'on' : ''}" data-acao="curtir" data-post="${esc(p.id)}" aria-pressed="${curtido}" aria-label="Curtir"><span>${curtido ? '♥' : '♡'}</span><small>${total ? fmtNum(total) : 'Curtir'}</small></button>`;
+  }
+  function htmlPaginaPost(p, n) {
+    const varias = p.midias.length > 1;
+    const midia = p.midias.map((m) => (m.tipo === 'video'
+      ? `<div class="rp-item"><video class="rp-video" data-acao="rp-som" muted loop playsinline preload="none" ${p.capa ? `poster="${esc(p.capa)}"` : ''} src="${esc(m.src)}"></video></div>`
+      : `<div class="rp-item"><img src="${esc(m.src)}" alt="" loading="lazy"></div>`)).join('');
+    const av = p.foto ? `<img class="av foto sm" src="${esc(p.foto)}" alt="" loading="lazy">` : `<span class="av sm" style="background:var(--grad)">${esc((p.nome.trim()[0] || '?').toUpperCase())}</span>`;
+    return `
+      <section class="reel-pg rp-post ${p.meme ? 'meme' : ''}" data-pg="${n}" data-post="${esc(p.id)}" aria-label="Post de ${esc(p.nome)}">
+        <div class="rp-midia ${varias ? 'carrossel' : ''}">${midia}</div>
+        ${varias ? `<span class="rp-dots" aria-hidden="true">${p.midias.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span>` : ''}
+        ${topoReel()}
+        <div class="reel-rail">${htmlLikeReel(p)}</div>
+        <div class="rp-info">
+          <div class="reel-author">${av}<b>${esc(p.nome)}${p.verificado ? ' <span class="verif" aria-label="verificado">✓</span>' : ''}</b><span>${esc(p.quando || '')}</span></div>
+          ${p.legenda ? `<p class="rp-legenda">${legendaRica(p.legenda)}</p>` : ''}
+        </div>
+      </section>`;
+  }
+  /* toca só o que está na tela; o vídeo do Jason pausa quando a pessoa arrasta pra outro post */
+  let obsReel = null;
+  function vigiarReelFeed() {
+    if (obsReel) { obsReel.disconnect(); obsReel = null; }
+    const feed = document.getElementById('reel-feed');
+    if (!feed) return;
+    feed.querySelectorAll('.rp-midia.carrossel').forEach((c) => c.addEventListener('scroll', () => {
+      const i = Math.round(c.scrollLeft / c.clientWidth);
+      c.parentElement.querySelectorAll('.rp-dots i').forEach((d, j) => d.classList.toggle('on', j === i));
+    }, { passive: true }));
+    if (!('IntersectionObserver' in window)) return;
+    obsReel = new IntersectionObserver((ents) => ents.forEach((en) => {
+      const pg = en.target;
+      const ativo = en.isIntersecting && en.intersectionRatio > 0.6;
+      if (pg.id === 'reel-principal') {
+        if (!ativo && ui.video) {
+          if (ui.video.real) { const v = videoEl(); if (v && !v.paused) { v.pause(); atualizarPlayer(); } } else if (ui.video.tocando) tocarPausar();
+        }
+        return;
+      }
+      pg.querySelectorAll('.rp-video').forEach((v) => {
+        if (ativo) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+      });
+    }), { root: feed, threshold: [0, 0.6, 1] });
+    feed.querySelectorAll('.reel-pg').forEach((pg) => obsReel.observe(pg));
   }
 
   /* Camadas: palco (cena ou <video>) → barra de progresso no topo → botões na lateral direita
@@ -1638,7 +1719,7 @@
       if (!ui.video) return;
       delete MIDIA.videos[n];
       ui.video.real = false;
-      camada.innerHTML = viewVideo();
+      pintarReel();
       toast('Não foi possível carregar o vídeo. Mostrando o roteiro com legendas.');
     });
     el.play().catch(() => atualizarPlayer());   // sem autoplay: fica no ▶
@@ -1657,6 +1738,7 @@
     const e = vv ? vv.e : S.e;
     pararVideo();
     ui.video = null;
+    if (obsReel) { obsReel.disconnect(); obsReel = null; }
     camada.innerHTML = '';
     if (irChat) { S.tab = 'direct'; S.naoLidas = 0; }
 
@@ -2262,13 +2344,22 @@
   /* aviso "Perfil atualizado" + bolinha de notificação no ícone do Perfil */
   function perfilAtualizado() {
     if (S.tab !== 'perfil') { S.perfilNovidades = (S.perfilNovidades || 0) + 1; salvar(); atualizarBadge(); }
-    toast('📈 Perfil atualizado');
+    toast({ titulo: 'Perfil atualizado', texto: 'Seu mapa de aprendizagem mudou. Toque pra ver.', icone: '📈', tab: 'perfil' });
   }
 
   /* ---------------- toast ---------------- */
   let toastTimer = null;
   function toast(msg) {
-    toastEl.textContent = msg;
+    if (msg && typeof msg === 'object') {
+      toastEl.innerHTML = `<span class="tn-ico" aria-hidden="true">${esc(msg.icone || '🔔')}</span><span class="tn-txt"><b>${esc(msg.titulo)}</b>${msg.texto ? `<span>${esc(msg.texto)}</span>` : ''}</span>${msg.tab ? '<span class="tn-go" aria-hidden="true">›</span>' : ''}`;
+      toastEl.className = 'toast card' + (msg.tab ? ' clicavel' : '');
+      toastEl.onclick = msg.tab ? () => { toastEl.classList.remove('show'); if (ui.video) fecharVideo(false); if (ui.story) fecharStory(true); fecharPaineis(); trocarTab(msg.tab); } : null;
+    } else {
+      toastEl.textContent = msg;
+      toastEl.className = 'toast';
+      toastEl.onclick = null;
+    }
+    void toastEl.offsetWidth;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
@@ -2311,6 +2402,11 @@
       S.curtidas = S.curtidas || {};
       if (S.curtidas[id]) delete S.curtidas[id]; else S.curtidas[id] = Date.now();
       salvar();
+      if (el.classList.contains('rp-like')) {
+        const p0 = postPorId(id);
+        if (p0) { const n = document.createElement('div'); n.innerHTML = htmlLikeReel(p0); const b = n.firstElementChild; if (S.curtidas[id]) b.classList.add('pop'); el.replaceWith(b); }
+        return;
+      }
       const art = el.closest('.post');
       const p = postPorId(id);
       if (art && p) {
@@ -2330,6 +2426,13 @@
       el.muted = !ligar;
       if (ligar) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
       const s = el.parentElement.querySelector('.pa-som'); if (s) s.innerHTML = ligar ? ICON.som : ICON.mudo;
+    },
+    'rp-som': (el) => {
+      const ligar = el.muted;
+      document.querySelectorAll('.rp-video').forEach((v) => { v.muted = true; });
+      el.muted = !ligar;
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+      toast(ligar ? '🔊 Som ligado' : '🔇 Sem som');
     },
     'abrir-video': (el) => abrirVideo(el.dataset.e !== undefined ? Number(el.dataset.e) : S.e),
     'video-play': tocarPausar,
