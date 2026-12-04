@@ -621,7 +621,11 @@
           </form>
           ${C.coleta && C.coleta.url ? `<p class="consent">🔒 ${esc(C.coleta.aviso)}</p>` : ''}
         </div>
-        <div class="onb-foot"><button class="btn primary block" data-acao="cad-proximo" id="btn-cad1" ${ok ? '' : 'disabled'}>Criar conta</button></div>
+        <div class="onb-foot">
+          <button class="btn primary block" data-acao="cad-proximo" id="btn-cad1" ${ok ? '' : 'disabled'}>Criar conta</button>
+          <button class="btn ghost block btn-sem-perfil" data-acao="cad-sem-perfil">Entrar sem Perfil</button>
+          <p class="sem-perfil-nota">Sem cadastro: um perfil de visitante é criado só neste aparelho e nada é enviado para a planilha.</p>
+        </div>
       </section>`;
     }
   }
@@ -642,6 +646,19 @@
   }, true);
   document.addEventListener('submit', (e) => { if (e.target.id === 'form-cad') { e.preventDefault(); acoes['cad-proximo'](); } });
 
+  /* "Entrar sem Perfil" (demo para quem avalia, item 9.2-A d do edital): perfil fictício de visitante,
+     sem nome, idade ou gênero informados, e o resultado NÃO vai para a planilha. */
+  const semPerfil = () => !!(S.user && S.user.semPerfil);
+  function entrarSemPerfil() {
+    S.user = { nome: 'Visitante', idade: null, genero: null, perfil: null, semPerfil: true };
+    S.participante = S.participante || novoId();
+    S.etapa = 'perfilPronto';
+    S.tempos.inicio = S.tempos.inicio || Date.now();
+    S.tempos.contaCriada = Date.now();
+    salvar();
+    render();
+  }
+
   function concluirCadastro() {
     S.user = { nome: ui.cad.nome.trim(), idade: Number(ui.cad.idade), genero: ui.cad.genero, perfil: null };
     S.participante = S.participante || novoId();   // perfil: a Lina pergunta no Direct
@@ -657,8 +674,8 @@
       <section class="view">
         <div class="ready">
           <div class="check" aria-hidden="true">✅</div>
-          <h2>Conta criada!</h2>
-          <p>Seu perfil vai sendo atualizado conforme você aprende.</p>
+          <h2>${semPerfil() ? 'Tudo pronto!' : 'Conta criada!'}</h2>
+          <p>${semPerfil() ? 'Você entrou como visitante, sem cadastro. O perfil vai sendo atualizado conforme você aprende.' : 'Seu perfil vai sendo atualizado conforme você aprende.'}</p>
           ${cardIdentidade()}
           <div class="card">
             <h3>Mapa de aprendizagem</h3>
@@ -692,7 +709,7 @@
           <span class="av user lg">${esc(primeiroNome().charAt(0).toUpperCase())}</span>
           <div>
             <h2>${esc(S.user.nome)}</h2>
-            <div class="age">${S.user.idade} anos</div>
+            <div class="age">${semPerfil() || !S.user.idade ? 'Visitante · sem cadastro' : `${S.user.idade} anos`}</div>
             <span class="chip">${p ? `${p.icone} ${esc(nomePerfil(p))}` : 'Perfil de investidor: a definir'}</span>
           </div>
         </div>
@@ -2127,7 +2144,7 @@
   let enviando = false;
   function enviarResultados() {
     const url = C.coleta && C.coleta.url;
-    if (!url || enviando || !S.resultadoFinal || !S.user || (S.envio && S.envio.ok)) return;
+    if (!url || enviando || !S.resultadoFinal || !S.user || semPerfil() || (S.envio && S.envio.ok)) return;
     enviando = true;
     S.envio = Object.assign({ ok: false, tentativas: 0 }, S.envio);
     S.envio.tentativas++;
@@ -2435,6 +2452,7 @@
       if (!S.tempos.inicio) S.tempos.inicio = Date.now();
       concluirCadastro();
     },
+    'cad-sem-perfil': () => entrarSemPerfil(),
     'cad-genero': (el) => {
       ui.cad.genero = el.dataset.id;
       document.querySelectorAll('.gen-opt').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.id === ui.cad.genero)));
