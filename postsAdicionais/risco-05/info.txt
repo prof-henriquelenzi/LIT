@@ -1,6 +1,6 @@
 nome: Bia no Câmbio
 usuario: @bia.nocambio
-foto: ../_perfis/bia.png
+foto: ../_perfis/bia.svg
 tags: #risco
 curtidas: 3560
 quando: 1 d

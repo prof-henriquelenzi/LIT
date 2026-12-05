@@ -1,6 +1,6 @@
 nome: Duda Finanças
 usuario: @duda.financas
-foto: ../_perfis/duda.png
+foto: ../_perfis/duda.svg
 tags: #cotas
 curtidas: 1876
 quando: 5 h

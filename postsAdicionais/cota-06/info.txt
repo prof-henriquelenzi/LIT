@@ -1,6 +1,6 @@
 nome: Prof. Téo Explica
 usuario: @prof.teo.explica
-foto: ../_perfis/teo.png
+foto: ../_perfis/teo.svg
 verificado: sim
 tags: #cotas
 curtidas: 2760

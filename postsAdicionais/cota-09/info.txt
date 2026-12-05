@@ -1,6 +1,6 @@
 nome: Bia no Câmbio
 usuario: @bia.nocambio
-foto: ../_perfis/bia.png
+foto: ../_perfis/bia.svg
 tags: #cotas
 curtidas: 1340
 quando: 1 sem

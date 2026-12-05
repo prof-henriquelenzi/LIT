@@ -1,6 +1,6 @@
 nome: LIT
 usuario: @lit.app
-foto: ../_perfis/lit.png
+foto: ../_perfis/lit.svg
 verificado: sim
 tags: #token
 curtidas: 2890

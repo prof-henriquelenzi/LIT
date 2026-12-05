@@ -2039,6 +2039,7 @@
   function finalizarDesafio() {
     const d = S.desafio;
     if (DEC.some((x) => !d.respostas[x.id]) || d.concluido) return;
+    contarInativo();
     d.pontos = {};
     DEC.forEach((x) => { d.pontos[x.id] = d.respostas[x.id] === x.correta ? 2 : 0; });
     d.total = Object.values(d.pontos).reduce((a, b) => a + b, 0);
@@ -2126,7 +2127,7 @@
       'Concluído em': new Date(S.desafio.concluidoEm).toLocaleString('pt-BR'),
       'Nome': S.user.nome,
       'Idade': S.user.idade,
-      'Gênero': S.user.genero === 'f' ? 'Feminino' : (S.user.genero === 'm' ? 'Masculino' : ''),
+      'Tempo inativo (min:seg)': mmss(tp.inativoMs || 0),
       'Perfil de investidor': p ? p.nome : '',
       'Tempo total (min:seg)': mmss(tp.totalMs),
       'Tempo total (segundos)': seg(tp.totalMs),
@@ -2143,6 +2144,8 @@
     });
     (tp.trechos || []).forEach((t) => { r[`Tempo · ${t.nome} (segundos)`] = seg(t.ms); });
     r['Resposta aberta do desafio'] = rf.desafio.aberta || '';
+    r['Tempo inativo (segundos)'] = seg(tp.inativoMs || 0);
+    r['Gênero'] = S.user.genero === 'f' ? 'Feminino' : (S.user.genero === 'm' ? 'Masculino' : '');
     return r;
   }
   /* um ID por conclusão: o mesmo aparelho pode gerar várias linhas (após "Recomeçar") */
@@ -2217,6 +2220,7 @@
       totalMs,
       metaMinutos: META_MIN,
       dentroDaMeta: totalMs === null ? null : totalMs <= META_MIN * 60000,
+      inativoMs: S.inativoMs || 0,
       trechos
     };
   }
@@ -2227,6 +2231,45 @@
     if (h) return `${h}h ${String(m).padStart(2, '0')}min`;
     return m ? `${m}min ${String(r).padStart(2, '0')}s` : `${r}s`;
   }
+  /* ==========================================================
+     TEMPO INATIVO — dentro do tempo total (do início até finalizar o desafio), soma:
+     • o tempo com o app em segundo plano ou fechado (aba escondida, celular bloqueado);
+     • o tempo parado na tela além de 1 minuto sem tocar, clicar, rolar ou digitar.
+     Assistir a um vídeo do Jason ou a um Story da Lina conta como ativo.
+     ========================================================== */
+  const LIMIAR_INATIVO = 60000;
+  let ultimaAcao = Date.now();
+  let ultimoTick = Date.now();
+  const trilhaEmAndamento = () => !!(S.tempos && S.tempos.inicio && !(S.desafio && S.desafio.concluido));
+  function assistindo() {
+    try {
+      if (ui.video) { if (ui.video.real) { const v = videoEl(); return !!(v && !v.paused && !v.ended); } return !!ui.video.tocando; }
+      if (ui.story) { const v = storyVideo(); return !!(v && !v.paused && !v.ended); }
+    } catch (e) { /* segue */ }
+    return false;
+  }
+  function contarInativo() {
+    const agora = Date.now();
+    const dt = Math.max(0, agora - ultimoTick);
+    ultimoTick = agora;
+    if (!trilhaEmAndamento()) return;
+    S.inativoMs = S.inativoMs || 0;
+    if (document.hidden) S.inativoMs += dt;
+    else if (!assistindo()) {
+      const parado = agora - ultimaAcao;
+      if (parado > LIMIAR_INATIVO) S.inativoMs += Math.min(dt, parado - LIMIAR_INATIVO);
+    }
+    S.inativoVisto = agora;
+  }
+  function registrarAcao() { contarInativo(); ultimaAcao = Date.now(); }
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input'].forEach((ev) => document.addEventListener(ev, registrarAcao, { capture: true, passive: true }));
+  document.addEventListener('scroll', registrarAcao, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { contarInativo(); if (!document.hidden) ultimaAcao = Date.now(); salvar(); });
+  window.addEventListener('pagehide', () => { contarInativo(); salvar(); });
+  setInterval(() => { const antes = S.inativoMs || 0; contarInativo(); if ((S.inativoMs || 0) !== antes || Date.now() % 30000 < 5000) salvar(); }, 5000);
+  /* app fechado e reaberto no meio da trilha: o intervalo fechado conta como inativo */
+  if (trilhaEmAndamento() && S.inativoVisto) { S.inativoMs = (S.inativoMs || 0) + Math.max(0, Date.now() - S.inativoVisto); S.inativoVisto = Date.now(); salvar(); }
+
   const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
   function htmlTempo(tp) {
@@ -2245,6 +2288,7 @@
           <div class="tempo-bar"><i style="width:${x.ms ? Math.max(2, (x.ms / maior) * 100) : 0}%"></i></div>
         </div>`).join('')}
       </div>
+      <p class="muted small">Tempo inativo: <b>${fmtTempo(tp.inativoMs || 0)}</b> (app em segundo plano ou mais de 1 min sem tocar na tela; assistindo vídeo conta como ativo).</p>
       <p class="muted small">Início no 1º “Continuar” da criação de conta (${hora(tp.inicio)})${tp.fim ? ` · fim ao finalizar o desafio (${hora(tp.fim)})` : ''}. É tempo de relógio: se o app ficou aberto parado, esse tempo também conta.</p>`;
   }
 

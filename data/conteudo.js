@@ -63,7 +63,7 @@ window.CONTEUDO = {
   "memes": {
     "pasta": "memes",
     "aCada": 3,
-    "perfil": { "nome": "Memes do Investidor", "usuario": "@memes.investidor", "foto": "postsAdicionais/_perfis/memes.png" },
+    "perfil": { "nome": "Memes do Investidor", "usuario": "@memes.investidor", "foto": "postsAdicionais/_perfis/memes.svg" },
     "quando": ["agora", "12 min", "40 min", "1 h", "2 h", "4 h", "ontem", "2 d"]
   },
 

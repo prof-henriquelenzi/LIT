@@ -1,6 +1,6 @@
 nome: Memes do Investidor
 usuario: @memes.investidor
-foto: ../_perfis/memes.png
+foto: ../_perfis/memes.svg
 tags: #carteiradigital
 curtidas: 7210
 quando: 3 h

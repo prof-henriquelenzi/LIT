@@ -1105,3 +1105,8 @@ h1, h2, h3, .wordmark, .post-head .who b, .brand-name { font-family: var(--displ
 .onb-foot:has(.btn-sem-perfil) { flex-direction: column; gap: 8px; }
 .onb-foot .btn-sem-perfil { min-height: 44px; }
 .sem-perfil-nota { margin: 8px 4px 0; font-size: 12px; line-height: 1.4; text-align: center; color: var(--muted, #8A958F); }
+
+/* ---------- fotos de perfil dos personagens (no lugar das iniciais) ---------- */
+.av.lina, .av.jason { background-color: var(--surface-3); background-position: center; background-size: cover; background-repeat: no-repeat; color: transparent !important; font-size: 0 !important; }
+.av.lina { background-image: url(../img/lina.jpg); }
+.av.jason { background-image: url(../img/jason.svg); }

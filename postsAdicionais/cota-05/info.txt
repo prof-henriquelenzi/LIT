@@ -1,6 +1,6 @@
 nome: Memes do Investidor
 usuario: @memes.investidor
-foto: ../_perfis/memes.png
+foto: ../_perfis/memes.svg
 tags: #cotas
 curtidas: 4890
 quando: 3 h

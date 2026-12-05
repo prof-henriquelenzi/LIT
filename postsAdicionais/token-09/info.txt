@@ -1,6 +1,6 @@
 nome: Memes do Investidor
 usuario: @memes.investidor
-foto: ../_perfis/memes.png
+foto: ../_perfis/memes.svg
 tags: #token
 curtidas: 3940
 quando: 4 h

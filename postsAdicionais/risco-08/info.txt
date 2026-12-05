@@ -1,6 +1,6 @@
 nome: Duda Finanças
 usuario: @duda.financas
-foto: ../_perfis/duda.png
+foto: ../_perfis/duda.svg
 tags: #risco
 curtidas: 2780
 quando: 7 h
